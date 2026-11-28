@@ -31,6 +31,55 @@ struct FormTextTests {
         #expect(other == "Periksa lagi: tanggal ini dibaca untuk jenis dokumen lain.")
     }
 
+    /// Pins the key each reason reads today, so two reasons swapping texts fails, which the test above
+    /// would pass. Each row gives the key for a NIK, a SIM number and no number, off the type, then on it.
+    @Test(arguments: CheckReason.allCases)
+    func everyReasonReadsItsOwnKey(_ reason: CheckReason) throws {
+        let expected = try #require(Self.reasonKeys[reason], "\(reason.rawValue) has no row")
+        var keys: [String] = []
+        for onType in [false, true] {
+            for number in [FieldKey.nik, FieldKey.simNumber, nil] {
+                keys.append(FormText.reasonText(reason, numberKey: number, onType: onType).key)
+            }
+        }
+        #expect(keys == expected)
+    }
+
+    private static func everywhere(_ key: String) -> [String] { Array(repeating: key, count: 6) }
+
+    private static let reasonKeys: [CheckReason: [String]] = [
+        .mixedLayout: everywhere("review.reason.mixedLayout"),
+        .impossibleDate: everywhere("review.reason.impossibleDate"),
+        .disagreesWithBirthDate: [
+            "review.reason.disagreesWithBirthDate.nik", "review.reason.disagreesWithBirthDate.simNumber",
+            "review.reason.disagreesWithBirthDate.nik", "review.reason.disagreesWithBirthDate.nik",
+            "review.reason.disagreesWithBirthDate.simNumber", "review.reason.disagreesWithBirthDate.nik",
+        ],
+        .sexDisagrees: [
+            "review.reason.sexDisagrees.nik", "review.reason.sexDisagrees.simNumber", "review.reason.sexDisagrees.nik",
+            "review.reason.sexDisagrees.nik", "review.reason.sexDisagrees.simNumber", "review.reason.sexDisagrees.nik",
+        ],
+        .implausibleExpiry: everywhere("review.reason.implausibleExpiry"),
+        .noDateInNumber: [
+            "review.reason.noDateInNumber.nik", "review.reason.noDateInNumber.simNumber",
+            "review.reason.noDateInNumber.nik", "review.reason.noDateInNumber.nik",
+            "review.reason.noDateInNumber.simNumber", "review.reason.noDateInNumber.nik",
+        ],
+        .lookalike: [
+            "review.reason.lookalike", "review.reason.lookalike", "review.reason.lookalike",
+            "review.reason.lookalike.type", "review.reason.lookalike.type", "review.reason.lookalike.type",
+        ],
+        .oddCharacters: everywhere("review.reason.oddCharacters"),
+        .severalNumbers: everywhere("review.reason.severalNumbers"),
+        .severalDates: everywhere("review.reason.severalDates"),
+        .classUnclear: everywhere("review.reason.classUnclear"),
+        .noDocumentRecognized: everywhere("review.reason.noDocumentRecognized"),
+        .notFound: everywhere("review.reason.notFound"),
+        .readFromAnotherLine: everywhere("review.reason.readFromAnotherLine"),
+        .expiryUnconfirmed: everywhere("review.reason.expiryUnconfirmed"),
+        .mayContinue: everywhere("review.reason.mayContinue"),
+    ]
+
     /// The SIM title is built from a key with the class name as its argument, so a slip would show the key.
     @Test func theDuplicateTitleNamesTheType() {
         #expect(String(localized: FormText.duplicateTitle(.ktp)) == "Kamu sudah punya KTP dengan NIK ini.")
