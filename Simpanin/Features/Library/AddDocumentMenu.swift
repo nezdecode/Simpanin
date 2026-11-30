@@ -27,13 +27,13 @@ struct AddDocumentMenu<Title: View>: View {
                     Button {
                         onAdd(.camera)
                     } label: {
-                        Label("main.scan", systemImage: "camera")
+                        Label(.mainScan, systemImage: "camera")
                     }
                     .accessibilityIdentifier("list.scan.camera")
                     Button {
                         onAdd(.photos)
                     } label: {
-                        Label("main.pickPhotos", systemImage: "photo.on.rectangle")
+                        Label(.mainPickPhotos, systemImage: "photo.on.rectangle")
                     }
                     .accessibilityIdentifier("list.scan.photos")
                 } label: {
@@ -56,7 +56,7 @@ extension AddDocumentMenu where Title == Label<Text, Image> {
     /// The toolbar's "+".
     init(hasCamera: Bool, isDisabled: Bool, onAdd: @escaping (ScanSource) -> Void) {
         self.init(hasCamera: hasCamera, isDisabled: isDisabled, onAdd: onAdd) {
-            Label("main.add", systemImage: "plus")
+            Label(.mainAdd, systemImage: "plus")
         }
     }
 }

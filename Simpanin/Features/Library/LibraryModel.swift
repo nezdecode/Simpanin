@@ -141,7 +141,7 @@ final class LibraryModel {
     @discardableResult
     func delete(_ id: DocumentID) async -> Bool {
         let moved = await save { try await self.store.delete(id) }
-        if moved { notice = Toast(title: "main.movedToDeleted") }
+        if moved { notice = Toast(title: .mainMovedToDeleted) }
         return moved
     }
 

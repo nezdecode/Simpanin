@@ -14,9 +14,9 @@ import Foundation
 /// The texts of a "Data lama" entry. VaultCore names each folder after the moment it was moved
 /// aside, in UTC (`yyyyMMdd-HHmmss`, plus "-2", "-3" when the name was taken).
 nonisolated enum OldVaultText {
-    static let loadFailedTitle = LocalizedStringResource("oldVaults.loadFailedTitle")
-    static let deleteFailedTitle = LocalizedStringResource("oldVaults.deleteFailedTitle")
-    static let deleteFailedMessage = LocalizedStringResource("oldVaults.deleteFailedMessage")
+    static let loadFailedTitle: LocalizedStringResource = .oldVaultsLoadFailedTitle
+    static let deleteFailedTitle: LocalizedStringResource = .oldVaultsDeleteFailedTitle
+    static let deleteFailedMessage: LocalizedStringResource = .oldVaultsDeleteFailedMessage
 
     /// VaultCore's fixed folder-name format, in UTC. Display goes through `.indonesianDate`.
     private static let folderNameDate = Date.ParseStrategy(
@@ -33,7 +33,7 @@ nonisolated enum OldVaultText {
     }
 
     static func title(_ movedAt: Date, timeZone: TimeZone = .current) -> LocalizedStringResource {
-        "oldVaults.title \(movedAt.formatted(.indonesianDate(timeZone: timeZone)))"
+        .oldVaultsTitle(movedAt.formatted(.indonesianDate(timeZone: timeZone)))
     }
 
     /// "12 MB · 2 Okt 2026", or only the size when the folder name has no date.
@@ -41,12 +41,12 @@ nonisolated enum OldVaultText {
         folderName: String, sizeInBytes: Int64, timeZone: TimeZone = .current
     ) -> LocalizedStringResource {
         let size = sizeInBytes.formatted(.byteCount(style: .file))
-        guard let moved = movedAt(folderName: folderName) else { return "oldVaults.sizeOnly \(size)" }
-        return "oldVaults.unreadableDetail \(size) \(moved.formatted(.indonesianDate(timeZone: timeZone)))"
+        guard let moved = movedAt(folderName: folderName) else { return .oldVaultsSizeOnly(size) }
+        return .oldVaultsUnreadableDetail(size, moved.formatted(.indonesianDate(timeZone: timeZone)))
     }
 
     static func detail(_ movedAt: Date, sizeInBytes: Int64, timeZone: TimeZone = .current) -> LocalizedStringResource {
         let time = movedAt.formatted(.indonesianTime(timeZone: timeZone))
-        return "oldVaults.detail \(sizeInBytes.formatted(.byteCount(style: .file))) \(time)"
+        return .oldVaultsDetail(sizeInBytes.formatted(.byteCount(style: .file)), time)
     }
 }

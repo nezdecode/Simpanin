@@ -31,7 +31,7 @@ struct OldVaultsView: View {
                 List {
                     Section {
                         if model.vaults.isEmpty && model.unreadable.isEmpty {
-                            Text("oldVaults.empty").foregroundStyle(.secondary)
+                            Text(.oldVaultsEmpty).foregroundStyle(.secondary)
                         }
                         ForEach(model.vaults, id: \.folder) { old in
                             OldVaultRow(vault: old) { pendingDelete = old }
@@ -40,20 +40,20 @@ struct OldVaultsView: View {
                             UnreadableFolderRow(folder: folder)
                         }
                     } header: {
-                        Text("oldVaults.explanation").textCase(nil)
+                        Text(.oldVaultsExplanation).textCase(nil)
                     } footer: {
                         VStack(alignment: .leading, spacing: 8) {
-                            if !model.vaults.isEmpty { Text("oldVaults.footer") }
-                            if !model.unreadable.isEmpty { Text("oldVaults.unreadableFooter") }
+                            if !model.vaults.isEmpty { Text(.oldVaultsFooter) }
+                            if !model.unreadable.isEmpty { Text(.oldVaultsUnreadableFooter) }
                         }
                     }
                 }
             }
         }
-        .navigationTitle(Text("settings.oldVaults"))
+        .navigationTitle(Text(.settingsOldVaults))
         .task { await model.reload() }
         .confirmationDialog(
-            Text("oldVaults.deleteConfirm"),
+            Text(.oldVaultsDeleteConfirm),
             isPresented: Binding(isPresent: $pendingDelete),
             titleVisibility: .visible
         ) {
@@ -61,16 +61,16 @@ struct OldVaultsView: View {
                 if let old = pendingDelete { Task { await model.delete(old) } }
                 pendingDelete = nil
             } label: {
-                Text("button.deleteForever")
+                Text(.buttonDeleteForever)
             }
         } message: {
-            Text("oldVaults.deleteMessage")
+            Text(.oldVaultsDeleteMessage)
         }
         .alert(Text(OldVaultText.deleteFailedTitle), isPresented: Bindable(model).deleteFailed) {
             Button {
                 model.deleteFailed = false
             } label: {
-                Text(ScreenText.okay)
+                Text(.buttonOk)
             }
         } message: {
             Text(OldVaultText.deleteFailedMessage)

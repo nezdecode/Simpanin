@@ -76,7 +76,7 @@ struct CoverContentTests {
 
     @Test func theRecordingTextIsInTheCatalog() {
         #expect(
-            String(localized: "cover.recording")
+            String(localized: .coverRecording)
                 == "Disembunyikan selama layar direkam atau ditampilkan di layar lain.")
     }
 

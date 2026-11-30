@@ -21,7 +21,7 @@ struct UnreadableFolderRow: View {
                 systemImage: "exclamationmark.triangle", tint: Color(.onWarning), background: Color(.warning),
                 outline: .roundedRectangle(cornerRadius: 8))
             VStack(alignment: .leading, spacing: 2) {
-                Text("oldVaults.unreadableTitle")
+                Text(.oldVaultsUnreadableTitle)
                 Text(
                     OldVaultText.unreadableDetail(
                         folderName: folder.url.lastPathComponent, sizeInBytes: folder.sizeInBytes)

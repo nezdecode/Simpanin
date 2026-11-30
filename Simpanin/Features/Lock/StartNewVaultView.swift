@@ -25,15 +25,15 @@ struct StartNewVaultView: View {
         NavigationStack {
             Form {
                 Section {
-                    Text("startNew.explanation")
-                    Text("startNew.instruction \(StartNewVaultModel.confirmationWord)")
+                    Text(.startNewExplanation)
+                    Text(.startNewInstruction(StartNewVaultModel.confirmationWord))
                     TextField(StartNewVaultModel.confirmationWord, text: $model.typed)
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
                         .accessibilityIdentifier("startNew.field")
                 }
                 if model.failed {
-                    Text("startNew.failed").foregroundStyle(Color(.destructive))
+                    Text(.startNewFailed).foregroundStyle(Color(.destructive))
                 }
                 Button {
                     Task {
@@ -41,19 +41,19 @@ struct StartNewVaultView: View {
                         if !model.failed { dismiss() }
                     }
                 } label: {
-                    Text(ScreenText.startNewVault)
+                    Text(.buttonStartNewVault)
                 }
                 .disabled(!model.canConfirm)
                 .accessibilityIdentifier("startNew.confirm")
             }
-            .navigationTitle(Text("startNew.title"))
+            .navigationTitle(Text(.startNewTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
                         dismiss()
                     } label: {
-                        Text(ScreenText.cancel)
+                        Text(.buttonCancel)
                     }
                 }
             }

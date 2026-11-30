@@ -36,7 +36,7 @@ struct OldVaultRow: View {
             Button(role: .destructive) {
                 onDelete()
             } label: {
-                Text("button.delete")
+                Text(.buttonDelete)
             }
             .buttonStyle(.borderless)
             .foregroundStyle(Color(.destructive))
@@ -46,7 +46,7 @@ struct OldVaultRow: View {
             Button(role: .destructive) {
                 onDelete()
             } label: {
-                Text("button.delete")
+                Text(.buttonDelete)
             }
         }
     }

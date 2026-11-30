@@ -38,12 +38,12 @@ struct RecoveryView: View {
             }
             if isPasscodeScreen { PasscodeSteps() }
             if screen == .storageFullOnOpen {
-                Text("storageFull.hint").font(.subheadline).foregroundStyle(.secondary)
+                Text(.storageFullHint).font(.subheadline).foregroundStyle(.secondary)
             }
             Spacer()
             actionButton
             if isPasscodeScreen {
-                Text("onboarding.recheck")
+                Text(.onboardingRecheck)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity)
@@ -63,17 +63,17 @@ struct RecoveryView: View {
         Group {
             switch content.action {
             case .retry:
-                button(ScreenText.retry) { Task { await lock.unlock() } }
+                button(.buttonRetry) { Task { await lock.unlock() } }
             case .openSettings:
-                button(ScreenText.openSettings) {
+                button(.buttonOpenSettings) {
                     if let url = URL.appSettings { openURL(url) }
                 }
             case .startNewVault:
                 // A decision rather than the obvious next step, so the softer button. Not red:
                 // starting a new vault deletes nothing.
-                button(ScreenText.startNewVault, emphasis: .secondary) { startingNewVault = true }
+                button(.buttonStartNewVault, emphasis: .secondary) { startingNewVault = true }
             case .openAppStore:
-                button(ScreenText.openAppStore) {
+                button(.buttonOpenAppStore) {
                     if let url = URL.appStore { openURL(url) }
                 }
             case .dismiss:

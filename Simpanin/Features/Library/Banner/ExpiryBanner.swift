@@ -37,7 +37,7 @@ struct ExpiryBanner: View {
                             Text(DocumentStyle.name(document.type)).font(.headline)
                             Text(ExpiryText.text(type: document.type, expiry: document.expiry, today: today))
                             if attention.count > 1 {
-                                Text("banner.more \(attention.count - 1)").font(.subheadline)
+                                Text(.bannerMore(attention.count - 1)).font(.subheadline)
                             }
                         }
                     }
@@ -47,7 +47,7 @@ struct ExpiryBanner: View {
                 .buttonStyle(.plain)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
-                .accessibilityAction(named: Text("banner.hide")) { onHide(document) }
+                .accessibilityAction(named: Text(.bannerHide)) { onHide(document) }
                 .accessibilityIdentifier("banner")
                 Menu {
                     hideButton(document)
@@ -56,7 +56,7 @@ struct ExpiryBanner: View {
                         .frame(minWidth: 44, minHeight: 44)
                         .contentShape(.rect)
                 }
-                .accessibilityLabel(Text("banner.options"))
+                .accessibilityLabel(Text(.bannerOptions))
                 .accessibilityIdentifier("banner.menu")
             }
             .noticeCard()
@@ -68,7 +68,7 @@ struct ExpiryBanner: View {
         Button {
             onHide(document)
         } label: {
-            Label("banner.hide", systemImage: "eye.slash")
+            Label(.bannerHide, systemImage: "eye.slash")
         }
     }
 }
