@@ -17,7 +17,7 @@ import Testing
 
 /// VaultStore only waits on the key store. While it waits, other calls to the actor run,
 /// so each wait is tested with the calls that could land in it.
-@Suite("Calls that overlap")
+@Suite("Calls that overlap", .timeLimit(.minutes(1)))
 struct InterleavingTests {
     func makeStore(_ vault: TestVault, _ keyStore: GatedKeyStore) -> VaultStore {
         VaultStore(
@@ -32,7 +32,7 @@ struct InterleavingTests {
         let keyStore = GatedKeyStore(vault.keyStore)
         let store = makeStore(vault, keyStore)
         let opening = Task { try await store.open() }
-        await keyStore.waitForCalls()
+        try #require(await keyStore.waitForCalls())
 
         await store.lock()
         await keyStore.release()
@@ -49,7 +49,7 @@ struct InterleavingTests {
         let keyStore = GatedKeyStore(vault.keyStore)
         let store = makeStore(vault, keyStore)
         let opening = Task { try await store.open() }
-        await keyStore.waitForCalls()
+        try #require(await keyStore.waitForCalls())
 
         await store.lock()
         await keyStore.release()
@@ -69,7 +69,7 @@ struct InterleavingTests {
         let keyStore = GatedKeyStore(vault.keyStore)
         let store = makeStore(vault, keyStore)
         let opening = Task { try await store.open() }
-        await keyStore.waitForCalls()
+        try #require(await keyStore.waitForCalls())
 
         await store.lock()
         let moved = vault.base.appending(path: "Moved", directoryHint: .isDirectory)
@@ -91,7 +91,7 @@ struct InterleavingTests {
 
         let first = Task { try await store.deleteQuarantinedVault(entry) }
         let second = Task { try await store.deleteQuarantinedVault(entry) }
-        await keyStore.waitForCalls(2)
+        try #require(await keyStore.waitForCalls(2))
         await keyStore.release()
         try await first.value
         try await second.value
@@ -116,9 +116,14 @@ actor GatedKeyStore: KeyStore {
         waiting = []
     }
 
-    /// Returns once `count` calls are waiting at the gate (or have passed it).
-    func waitForCalls(_ count: Int = 1) async {
-        while callsStarted < count { await Task.yield() }
+    /// True once `count` calls are waiting at the gate (or have passed it). False after 2,000
+    /// one-millisecond sleeps (a few seconds), so a store that never reaches the key store fails
+    /// the test instead of hanging it.
+    func waitForCalls(_ count: Int = 1) async -> Bool {
+        for _ in 0..<2_000 where callsStarted < count {
+            try? await Task.sleep(for: .milliseconds(1))
+        }
+        return callsStarted >= count
     }
 
     private func gate() async {
