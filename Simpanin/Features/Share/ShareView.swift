@@ -37,7 +37,7 @@ struct ShareView: View {
     var body: some View {
         NavigationStack {
             form
-                .navigationTitle(Text("share.title"))
+                .navigationTitle(Text(.shareTitle))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar { toolbar }
         }
@@ -54,13 +54,13 @@ struct ShareView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
             model.refreshDay()
         }
-        .alert(Text("share.storageFullTitle"), isPresented: storageFull) {
+        .alert(Text(.shareStorageFullTitle), isPresented: storageFull) {
             Button(role: .cancel) {
             } label: {
-                Text(ScreenText.okay)
+                Text(.buttonOk)
             }
         } message: {
-            Text("share.storageFullMessage")
+            Text(.shareStorageFullMessage)
         }
     }
 
@@ -83,24 +83,24 @@ struct ShareView: View {
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
             } footer: {
-                Text(model.pageCount == 1 ? "share.markOnePage" : "share.markAllPages \(model.pageCount)")
+                Text(model.pageCount == 1 ? .shareMarkOnePage : .shareMarkAllPages(model.pageCount))
             }
             Section {
                 HStack {
-                    TextField(text: $draft, prompt: Text("share.purposePlaceholder")) {
-                        Text("share.purpose")
+                    TextField(text: $draft, prompt: Text(.sharePurposePlaceholder)) {
+                        Text(.sharePurpose)
                     }
                     .focused($typing)
                     .submitLabel(.done)
                     .onSubmit { typing = false }
                     .disabled(isPreparing)
                     // A Form's text field shows no label of its own, and VoiceOver would read only the placeholder.
-                    .accessibilityLabel(Text("share.purpose"))
+                    .accessibilityLabel(Text(.sharePurpose))
                     .accessibilityIdentifier("share.purpose")
                     Text(verbatim: "\(draft.count)/\(SharePurpose.maxLength)")
                         .font(.footnote.monospacedDigit())
                         .foregroundStyle(.secondary)
-                        .accessibilityLabel(Text("share.count \(draft.count) \(SharePurpose.maxLength)"))
+                        .accessibilityLabel(Text(.shareCount(draft.count, SharePurpose.maxLength)))
                         .accessibilityIdentifier("share.count")
                 }
                 .onChange(of: draft) { _, typed in
@@ -109,9 +109,9 @@ struct ShareView: View {
                     model.purpose = kept
                 }
             } header: {
-                Text("share.purpose")
+                Text(.sharePurpose)
             } footer: {
-                Text("share.footer")
+                Text(.shareFooter)
             }
             if isPreparing || shownProblem != nil {
                 Section { status }
@@ -124,7 +124,7 @@ struct ShareView: View {
         if case .preparing(let page, let count) = model.phase {
             HStack(spacing: 12) {
                 ProgressView()
-                Text("share.preparing \(page) \(count)")
+                Text(.sharePreparing(page, count))
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("share.progress")
@@ -135,10 +135,10 @@ struct ShareView: View {
 
     /// A full disk has its own alert. Page 1 that can't be opened is said at once, before Bagikan.
     private var shownProblem: LocalizedStringResource? {
-        if case .failed = model.preview { return "share.pageUnavailable" }
+        if case .failed = model.preview { return .sharePageUnavailable }
         switch model.problem {
-        case .pageUnavailable: return "share.pageUnavailable"
-        case .notMade: return "share.notMade"
+        case .pageUnavailable: return .sharePageUnavailable
+        case .notMade: return .shareNotMade
         case .storageFull, nil: return nil
         }
     }
@@ -161,7 +161,7 @@ struct ShareView: View {
                 .resizable()
                 .scaledToFit()
                 .clipShape(.rect(cornerRadius: 12))
-                .accessibilityLabel(Text("share.previewLabel \(model.mark)"))
+                .accessibilityLabel(Text(.sharePreviewLabel(model.mark)))
                 .accessibilityIdentifier("share.preview")
         }
     }
@@ -172,7 +172,7 @@ struct ShareView: View {
             Button {
                 if isPreparing { request = nil } else { dismiss() }
             } label: {
-                Text(ScreenText.cancel)
+                Text(.buttonCancel)
             }
             .accessibilityIdentifier("share.cancel")
         }
@@ -181,7 +181,7 @@ struct ShareView: View {
                 typing = false
                 request = UUID()
             } label: {
-                Text("button.share")
+                Text(.buttonShare)
             }
             .disabled(!model.canShare)
             .accessibilityIdentifier("share.share")

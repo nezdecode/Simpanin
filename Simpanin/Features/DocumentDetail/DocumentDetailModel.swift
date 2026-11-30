@@ -45,34 +45,34 @@ final class DocumentDetailModel {
 
         var id: String { key }
         /// "Belum diisi" under the title, as under Berlaku.
-        var empty: LocalizedStringResource { "review.expiryMissing" }
+        var empty: LocalizedStringResource { .reviewExpiryMissing }
         /// A copied date rarely pastes into a form, so the birth date has no copy button.
         var canCopy: Bool { !readOnly && value != nil && key != FieldKey.birthDate }
         var canReveal: Bool { !readOnly && isNumber && value != nil }
 
         var copyLabel: LocalizedStringResource {
             switch key {
-            case FieldKey.nik: "detail.copyNIK"
-            case FieldKey.simNumber: "detail.copySIMNumber"
-            default: "detail.copyName"
+            case FieldKey.nik: .detailCopyNIK
+            case FieldKey.simNumber: .detailCopySIMNumber
+            default: .detailCopyName
             }
         }
 
         /// The toast's title; it never holds the value.
         var copiedTitle: LocalizedStringResource {
             switch key {
-            case FieldKey.nik: "detail.nikCopied"
-            case FieldKey.simNumber: "detail.simNumberCopied"
-            default: "detail.nameCopied"
+            case FieldKey.nik: .detailNikCopied
+            case FieldKey.simNumber: .detailSimNumberCopied
+            default: .detailNameCopied
             }
         }
 
         func revealLabel(numberShown: Bool) -> LocalizedStringResource {
             switch (key, numberShown) {
-            case (FieldKey.simNumber, false): "detail.showSIMNumber"
-            case (FieldKey.simNumber, true): "detail.hideSIMNumber"
-            case (_, false): "detail.showNIK"
-            case (_, true): "detail.hideNIK"
+            case (FieldKey.simNumber, false): .detailShowSIMNumber
+            case (FieldKey.simNumber, true): .detailHideSIMNumber
+            case (_, false): .detailShowNIK
+            case (_, true): .detailHideNIK
             }
         }
     }
@@ -246,7 +246,7 @@ final class DocumentDetailModel {
     func edited() async {
         editedSinceLoad = true
         fields = nil
-        if await loadFields() { toast = Toast(title: "detail.editSaved") }
+        if await loadFields() { toast = Toast(title: .detailEditSaved) }
     }
 
     /// The number as digits only, the name as stored. Copying never shows the number.
@@ -255,7 +255,7 @@ final class DocumentDetailModel {
             return
         }
         clipboard.copy(row.isNumber ? DocumentNumber(stored).copied : stored)
-        toast = Toast(title: row.copiedTitle, detail: "detail.copiedExpires")
+        toast = Toast(title: row.copiedTitle, detail: .detailCopiedExpires)
     }
 
     func delete() async {

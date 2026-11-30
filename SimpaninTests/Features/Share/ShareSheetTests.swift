@@ -30,7 +30,7 @@ struct ShareSheetTests {
         let metadata = try #require(source.activityViewControllerLinkMetadata(controller))
         #expect(metadata.imageProvider == nil)
         #expect(metadata.originalURL == nil && metadata.url == nil)
-        #expect(metadata.title == String(localized: "share.sheetTitle \(2)"))
+        #expect(metadata.title == String(localized: .shareSheetTitle(2)))
     }
 
     @Test func theShareCarriesNoSubjectOrText() {

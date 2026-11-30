@@ -17,9 +17,9 @@ nonisolated enum WelcomeText {
     /// read as the passcode.
     static func lockLine(for method: UnlockMethod) -> LocalizedStringResource {
         switch method {
-        case .faceID: "welcome.lock.faceID"
-        case .touchID: "welcome.lock.touchID"
-        case .passcode, .faceIDTurnedOff, .opticID: "welcome.lock.passcode"
+        case .faceID: .welcomeLockFaceID
+        case .touchID: .welcomeLockTouchID
+        case .passcode, .faceIDTurnedOff, .opticID: .welcomeLockPasscode
         }
     }
 }

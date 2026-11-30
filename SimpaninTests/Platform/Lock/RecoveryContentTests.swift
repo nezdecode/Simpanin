@@ -61,8 +61,8 @@ struct RecoveryContentTests {
     }
 
     @Test func buttonTexts() {
-        #expect(String(localized: ScreenText.open) == "Buka")
-        #expect(String(localized: ScreenText.startNewVault) == "Mulai vault baru")
+        #expect(String(localized: .buttonOpen) == "Buka")
+        #expect(String(localized: .buttonStartNewVault) == "Mulai vault baru")
     }
 
     /// The design's "couldn't load" state, word for word.
@@ -70,7 +70,7 @@ struct RecoveryContentTests {
         #expect(String(localized: LoadFailedView.title) == "Dokumen tidak bisa dimuat sekarang.")
         #expect(
             String(localized: LoadFailedView.message) == "Simpanin tidak mengubah apa pun. Coba lagi sebentar lagi.")
-        #expect(String(localized: ScreenText.retry) == "Coba lagi")
+        #expect(String(localized: .buttonRetry) == "Coba lagi")
     }
 
     /// The "Way out" column.

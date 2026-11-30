@@ -56,7 +56,7 @@ struct OldVaultsTests {
         #expect(String(localized: OldVaultText.loadFailedTitle) == "Data lama tidak bisa dimuat sekarang.")
         #expect(String(localized: OldVaultText.deleteFailedTitle) == "Data lama belum terhapus.")
         #expect(String(localized: OldVaultText.deleteFailedMessage) == "Coba lagi.")
-        #expect(String(localized: ScreenText.okay) == "Oke")
+        #expect(String(localized: .buttonOk) == "Oke")
     }
 
     @Test func listsUnreadableFoldersToo() async {

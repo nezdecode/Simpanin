@@ -20,7 +20,7 @@ struct DeletedDocumentActions: View {
     var body: some View {
         Section {
             Button(action: onRestore) {
-                Text("button.restore")
+                Text(.buttonRestore)
             }
             .buttonStyle(.prominent)
             .accessibilityIdentifier("detail.restore")
@@ -31,20 +31,20 @@ struct DeletedDocumentActions: View {
             Button(role: .destructive) {
                 purgeAsked = true
             } label: {
-                Text("button.deletePermanently")
+                Text(.buttonDeletePermanently)
             }
             .accessibilityIdentifier("detail.deletePermanently")
         }
-        .alert(Text("detail.deletePermanentlyTitle"), isPresented: $purgeAsked) {
+        .alert(Text(.detailDeletePermanentlyTitle), isPresented: $purgeAsked) {
             Button(role: .destructive, action: onDeletePermanently) {
-                Text("button.deletePermanently")
+                Text(.buttonDeletePermanently)
             }
             Button(role: .cancel) {
             } label: {
-                Text(ScreenText.cancel)
+                Text(.buttonCancel)
             }
         } message: {
-            Text("detail.deletePermanentlyMessage")
+            Text(.detailDeletePermanentlyMessage)
         }
     }
 }
