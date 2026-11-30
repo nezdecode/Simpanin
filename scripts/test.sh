@@ -51,12 +51,16 @@ fi
 # Boots the simulator and waits for it. On GitHub's image a boot has failed with "the iOS 27.0 simulator
 # runtime is not available"; the run then goes on, and xcodebuild boots it itself or fails with its own
 # message.
+# A fixed status bar, so two runs' screenshots differ only where the app does (scripts/compare-screenshots.py).
 boot_simulator() {
   local boot
   if ! boot=$(xcrun simctl bootstatus "$simulator" -b 2>&1 > /dev/null); then
     boot=$(echo "$boot" | grep . | tr '\n' ' ')
     echo "${warning}test.sh: the simulator didn't boot; xcodebuild will try. simctl: $boot"
     xcrun simctl list runtimes >&2 || true
+  elif ! xcrun simctl status_bar "$simulator" override --time 9:41 --dataNetwork wifi --wifiMode active \
+    --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100; then
+    echo "${warning}test.sh: the status bar wasn't fixed, so its screenshots show the real time"
   fi
 }
 boot_simulator
