@@ -38,7 +38,7 @@ nonisolated final class SharedPageSource: NSObject, UIActivityItemSource, Sendab
 
     func activityViewControllerLinkMetadata(_ controller: UIActivityViewController) -> LPLinkMetadata? {
         let metadata = LPLinkMetadata()
-        metadata.title = String(localized: "share.sheetTitle \(pageCount)")
+        metadata.title = String(localized: .shareSheetTitle(pageCount))
         metadata.iconProvider = NSItemProvider(object: Self.icon)
         return metadata
     }

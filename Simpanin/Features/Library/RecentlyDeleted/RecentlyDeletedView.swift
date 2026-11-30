@@ -32,7 +32,7 @@ struct RecentlyDeletedView: View {
                 List {
                     Section {
                         if library.deleted.isEmpty {
-                            Text("list.recentlyDeletedEmpty").foregroundStyle(.secondary)
+                            Text(.listRecentlyDeletedEmpty).foregroundStyle(.secondary)
                         }
                         ForEach(library.deleted) { document in
                             DeletedDocumentRow(document: document) {
@@ -43,14 +43,14 @@ struct RecentlyDeletedView: View {
                         }
                     } footer: {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("deleted.explanation")
-                            if !library.deleted.isEmpty { Text("deleted.openHint") }
+                            Text(.deletedExplanation)
+                            if !library.deleted.isEmpty { Text(.deletedOpenHint) }
                         }
                     }
                 }
             }
         }
-        .navigationTitle(Text("list.recentlyDeleted"))
+        .navigationTitle(Text(.listRecentlyDeleted))
         .navigationDestination(item: $opened, destination: documentScreen)
     }
 }

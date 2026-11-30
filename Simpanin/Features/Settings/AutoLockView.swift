@@ -41,9 +41,9 @@ struct AutoLockView: View {
                     .accessibilityIdentifier("autoLock.\(choice.rawValue)")
                 }
             } footer: {
-                Text("autoLock.footer")
+                Text(.autoLockFooter)
             }
         }
-        .navigationTitle(Text("settings.autoLock"))
+        .navigationTitle(Text(.settingsAutoLock))
     }
 }

@@ -20,9 +20,9 @@ struct LockedView: View {
 
     private var subtitle: LocalizedStringResource? {
         switch CoverContent(lock) {
-        case .recording: "cover.recording"
+        case .recording: .coverRecording
         case .nameOnly: nil
-        default: "lock.subtitle"
+        default: .lockSubtitle
         }
     }
 
@@ -31,7 +31,7 @@ struct LockedView: View {
             Button {
                 Task { await lock.unlock() }
             } label: {
-                Label(ScreenText.open, systemImage: method.systemImage)
+                Label(.buttonOpen, systemImage: method.systemImage)
                     .font(.headline)
                     .frame(maxWidth: .infinity, minHeight: 54)
             }
@@ -52,7 +52,7 @@ struct LockedView: View {
                 IconBadge(
                     systemImage: "lock.shield", size: 88, symbolFont: .system(size: 44), tint: Color(.lockIcon),
                     background: Color(.lockIconBackground), outline: .roundedRectangle(cornerRadius: 22))
-                Text("lock.title").font(.title.bold())
+                Text(.lockTitle).font(.title.bold())
                     .accessibilityIdentifier("lock.title")
                 if let subtitle {
                     Text(subtitle)
@@ -75,7 +75,7 @@ struct LockedView: View {
                         ProgressView()
                             .tint(.white)
                             .frame(minHeight: 54)
-                            .accessibilityLabel(Text("lock.waiting"))
+                            .accessibilityLabel(Text(.lockWaiting))
                             .accessibilityIdentifier("lock.waiting")
                     }
                 }

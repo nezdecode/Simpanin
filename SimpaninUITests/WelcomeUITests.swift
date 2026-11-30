@@ -95,8 +95,7 @@ final class WelcomeUITests: UITestCase {
         }
         let lastPoint = app.staticTexts[
             "Dokumen hanya ada di HP ini. Kalau HP hilang, ganti, atau Simpanin dihapus, dokumennya ikut hilang."]
-        app.scrollViews.firstMatch.swipeUp()
-        XCTAssertTrue(lastPoint.waitForExistence(timeout: 5))
+        scroll(app.scrollViews.firstMatch, to: lastPoint)
         screenshot("82 welcome at the largest text size")
     }
 

@@ -109,6 +109,14 @@ custom_rules:
     regex: "\\b(Color\\(|UIColor\\(named: )\""
     excluded_match_kinds: [comment, doccomment]
     severity: error
+  string_key_literal:
+    name: Text by symbol
+    message: "Use the string catalog's generated symbol, Text(.name): a mistyped key compiles and shows the key."
+    included: "/Simpanin/.*\\.swift"
+    excluded: "/(SimpaninTests|SimpaninUITests|Packages|Debug)/"
+    regex: "(\\b(Text|Label|Button|Toggle|Section|TextField|Picker|Menu|Link|LabeledContent|LocalizedStringResource|LocalizationValue)\\(|\\.(navigationTitle|alert|confirmationDialog|accessibilityLabel|accessibilityHint|accessibilityValue)\\(|\\.accessibilityAction\\(named: |\\b(title|footnote): |\\bString\\(localized: )\"[a-z][A-Za-z0-9]*\\.[A-Za-z]"
+    excluded_match_kinds: [comment, doccomment]
+    severity: error
   vault_file_names:
     name: Vault file names
     message: "VaultCore owns its file names; use VaultStore.headerFileName or ask VaultStore."

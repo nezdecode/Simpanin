@@ -37,8 +37,8 @@ struct DocumentFormSections: View {
 
     private var labelSection: some View {
         Section {
-            TextField(text: $label, prompt: Text("review.labelPlaceholder")) {
-                Text("review.label")
+            TextField(text: $label, prompt: Text(.reviewLabelPlaceholder)) {
+                Text(.reviewLabel)
             }
             .focused(focus, equals: Self.labelFocus)
             .autocorrectionDisabled()
@@ -46,14 +46,14 @@ struct DocumentFormSections: View {
             .onSubmit { focusField(after: Self.labelFocus) }
             .accessibilityIdentifier("review.label")
         } header: {
-            Text("review.label")
+            Text(.reviewLabel)
         } footer: {
             if DocumentForm.looksLikeANumber(label) {
-                Label("review.labelIsNumber", systemImage: "exclamationmark.triangle")
+                Label(.reviewLabelIsNumber, systemImage: "exclamationmark.triangle")
                     .foregroundStyle(Color(.onWarning))
                     .accessibilityIdentifier("review.labelIsNumber")
             } else {
-                Text("review.labelHint")
+                Text(.reviewLabelHint)
             }
         }
     }
@@ -67,7 +67,7 @@ struct DocumentFormSections: View {
         let match = showsBirthDateMatch && key == form.numberKey
         return FieldRow(
             key: key, value: form.values[key] ?? "", isLast: key == form.fieldKeys.last, refusal: refusal,
-            markReason: markReason, footnote: match ? "review.birthDateMatch" : nil, focus: focus,
+            markReason: markReason, footnote: match ? .reviewBirthDateMatch : nil, focus: focus,
             voiceOverFocus: voiceOverFocus, onChange: { onChange($0, key) },
             onSubmit: { focusField(after: key) })
     }

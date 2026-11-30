@@ -51,13 +51,13 @@ final class ShareUITests: UITestCase {
         screenshot("85 the document screen with Bagikan salinan")
 
         // From Baru dihapus it's read-only, so there's nothing to share.
-        scrolledTo(app, "detail.delete").tap()
+        scroll(app, to: app.buttons["detail.delete"]).tap()
         let bin = app.buttons["list.recentlyDeleted"]
         XCTAssertTrue(bin.waitForExistence(timeout: 5))
         bin.tap()
         XCTAssertTrue(rows(app).firstMatch.waitForExistence(timeout: 5))
         rows(app).firstMatch.tap()
-        XCTAssertTrue(scrolledTo(app, "detail.deletePermanently").exists)
+        scroll(app, to: app.buttons["detail.deletePermanently"])
         XCTAssertFalse(app.buttons["detail.share"].exists)
     }
 
@@ -117,7 +117,7 @@ final class ShareUITests: UITestCase {
         tile(app, "Saya").tap()
         shareButton(app).tap()
         let field = app.textFields["share.purpose"]
-        for _ in 0..<6 where !field.isHittable { app.swipeUp() }
+        scroll(app, to: field)
         type(app, "Sewa kos")
         XCTAssertTrue(app.buttons["share.share"].isHittable)
         XCTAssertTrue(app.buttons["share.share"].isEnabled)

@@ -22,7 +22,7 @@ final class ReviewMarksUITests: UITestCase {
         let name = app.textFields["review.field.name"]
         XCTAssertEqual(name.label, "Nama, periksa lagi: ada karakter yang tidak biasa untuk nama.")
         // The bar for Simpan covers the lower rows until the form is scrolled.
-        app.swipeUp()
+        scroll(app, to: app.staticTexts["Seumur hidup"])
         screenshot("34 a mark with its reason")
         replace(name, with: "BUDI CONTOH")
         XCTAssertEqual(name.label, "Nama")
@@ -60,8 +60,7 @@ final class ReviewMarksUITests: UITestCase {
         ])
         startScan(app)
         let name = app.textFields["review.field.name"]
-        for _ in 0..<6 where !name.exists { app.swipeUp() }
-        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        scroll(app, to: name)
         XCTAssertTrue(name.label.hasSuffix("periksa lagi: ada karakter yang tidak biasa untuk nama."))
         screenshot("36 a reason at the largest text size")
         darkScreenshot("36 a reason at the largest text size, dark")

@@ -35,15 +35,15 @@ struct PhotoPickerView: View {
             // Search and Collections stay, to find a card among many photos; the picker's own Done doesn't.
             .photosPickerDisabledCapabilities(.selectionActions)
             .ignoresSafeArea(edges: .bottom)
-            .navigationTitle(Text("photos.title"))
+            .navigationTitle(Text(.photosTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(action: onCancel) { Text(ScreenText.cancel) }
+                    Button(action: onCancel) { Text(.buttonCancel) }
                         .accessibilityIdentifier("photos.cancel")
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(action: onAdd) { Text("photos.add \(selection.count)") }
+                    Button(action: onAdd) { Text(.photosAdd(selection.count)) }
                         .disabled(selection.isEmpty)
                         .accessibilityIdentifier("photos.add")
                 }

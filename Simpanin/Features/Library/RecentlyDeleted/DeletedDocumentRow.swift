@@ -29,17 +29,17 @@ struct DeletedDocumentRow: View {
         }
         .foregroundStyle(.primary)
         .accessibilityIdentifier("document.row")
-        .accessibilityAction(named: Text("button.restore"), onRestore)
+        .accessibilityAction(named: Text(.buttonRestore), onRestore)
         .contextMenu {
             Button(action: onRestore) {
-                Label("button.restore", systemImage: "arrow.uturn.backward")
+                Label(.buttonRestore, systemImage: "arrow.uturn.backward")
             }
         }
         .swipeActions {
             Button {
                 onRestore()
             } label: {
-                Text("button.restore")
+                Text(.buttonRestore)
             }
             .tint(.accentColor)
         }

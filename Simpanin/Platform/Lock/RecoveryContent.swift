@@ -47,21 +47,17 @@ nonisolated struct RecoveryContent: Equatable, Sendable {
 
     init(_ screen: RecoveryScreen) {
         switch screen {
-        case .keyMissing: (message, action) = (Self.text("recovery.keyMissing"), .startNewVault)
-        case .vaultUnreadable: (message, action) = (Self.text("recovery.vaultUnreadable"), .startNewVault)
-        case .passcodeNeeded: (message, action) = (Self.text("recovery.passcodeNeeded"), .openSettings)
-        case .passcodeTurnedOff: (message, action) = (Self.text("recovery.passcodeTurnedOff"), .openSettings)
-        case .unlockPhoneAndRetry: (message, action) = (Self.text("recovery.unlockPhoneAndRetry"), .retry)
-        case .cannotOpenNow: (message, action) = (Self.text("recovery.cannotOpenNow"), .retry)
-        case .updateApp: (message, action) = (Self.text("recovery.updateApp"), .openAppStore)
-        case .storageFullOnOpen: (message, action) = (Self.text("recovery.storageFullOnOpen"), .retry)
-        case .storageFullOnSave: (message, action) = (Self.text("recovery.storageFullOnSave"), .dismiss)
-        case .saveFailed: (message, action) = (Self.text("recovery.saveFailed"), .dismiss)
+        case .keyMissing: (message, action) = (.recoveryKeyMissing, .startNewVault)
+        case .vaultUnreadable: (message, action) = (.recoveryVaultUnreadable, .startNewVault)
+        case .passcodeNeeded: (message, action) = (.recoveryPasscodeNeeded, .openSettings)
+        case .passcodeTurnedOff: (message, action) = (.recoveryPasscodeTurnedOff, .openSettings)
+        case .unlockPhoneAndRetry: (message, action) = (.recoveryUnlockPhoneAndRetry, .retry)
+        case .cannotOpenNow: (message, action) = (.recoveryCannotOpenNow, .retry)
+        case .updateApp: (message, action) = (.recoveryUpdateApp, .openAppStore)
+        case .storageFullOnOpen: (message, action) = (.recoveryStorageFullOnOpen, .retry)
+        case .storageFullOnSave: (message, action) = (.recoveryStorageFullOnSave, .dismiss)
+        case .saveFailed: (message, action) = (.recoverySaveFailed, .dismiss)
         }
-    }
-
-    private static func text(_ key: String.LocalizationValue) -> LocalizedStringResource {
-        LocalizedStringResource(key)
     }
 
     static func == (lhs: Self, rhs: Self) -> Bool {
@@ -73,12 +69,12 @@ nonisolated struct RecoveryContent: Equatable, Sendable {
 nonisolated enum RecoveryText {
     static func extra(_ screen: RecoveryScreen) -> LocalizedStringResource? {
         switch screen {
-        case .passcodeNeeded: "recovery.extra.passcodeNeeded"
-        case .passcodeTurnedOff: "recovery.extra.passcodeTurnedOff"
-        case .cannotOpenNow: "recovery.extra.cannotOpenNow"
-        case .keyMissing: "recovery.extra.keyMissing"
-        case .vaultUnreadable: "recovery.extra.vaultUnreadable"
-        case .updateApp: "recovery.extra.updateApp"
+        case .passcodeNeeded: .recoveryExtraPasscodeNeeded
+        case .passcodeTurnedOff: .recoveryExtraPasscodeTurnedOff
+        case .cannotOpenNow: .recoveryExtraCannotOpenNow
+        case .keyMissing: .recoveryExtraKeyMissing
+        case .vaultUnreadable: .recoveryExtraVaultUnreadable
+        case .updateApp: .recoveryExtraUpdateApp
         case .unlockPhoneAndRetry, .storageFullOnOpen, .storageFullOnSave, .saveFailed: nil
         }
     }

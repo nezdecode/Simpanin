@@ -60,7 +60,7 @@ struct PageViewer: View {
 
     private var closeButton: some View {
         Button(action: close) {
-            Label("button.close", systemImage: "xmark")
+            Label(.buttonClose, systemImage: "xmark")
                 .labelStyle(.iconOnly)
                 .font(.title3.weight(.semibold))
                 .frame(minWidth: 44, minHeight: 44)
@@ -80,7 +80,7 @@ struct PageViewer: View {
                     .overlay(alignment: .bottom) {
                         // Only the small copy is left, which won't zoom; say so rather than seem to work.
                         if images[index] == nil, failed.contains(index) {
-                            Text("viewer.pageFailed")
+                            Text(.viewerPageFailed)
                                 .font(.subheadline)
                                 .foregroundStyle(.white)
                                 .padding(.horizontal, 14)
@@ -90,15 +90,15 @@ struct PageViewer: View {
                         }
                     }
             } else if failed.contains(index) {
-                Text("viewer.pageFailed").foregroundStyle(.white).multilineTextAlignment(.center).padding()
+                Text(.viewerPageFailed).foregroundStyle(.white).multilineTextAlignment(.center).padding()
             } else {
                 ProgressView().tint(.white)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("viewer.pageOf \(index + 1) \(count)"))
-        .accessibilityValue(failed.contains(index) ? Text("viewer.pageFailed") : Text(verbatim: ""))
+        .accessibilityLabel(Text(.viewerPageOf(index + 1, count)))
+        .accessibilityValue(failed.contains(index) ? Text(.viewerPageFailed) : Text(verbatim: ""))
     }
 
     private func close() {

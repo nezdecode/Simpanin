@@ -43,7 +43,7 @@ struct CheckedFieldsBar: View {
                     // Digit by digit for VoiceOver, as they're compared one by one; a name reads as a name.
                     Text(verbatim: value).speechSpellsOutCharacters(field.isNumber)
                 } else {
-                    Text("review.expiryMissing").foregroundStyle(.secondary)
+                    Text(.reviewExpiryMissing).foregroundStyle(.secondary)
                 }
             }
             .font(field.isNumber ? .body.monospaced() : .body)

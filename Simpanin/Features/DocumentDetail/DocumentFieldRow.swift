@@ -73,7 +73,7 @@ struct DocumentFieldRow: View {
         guard let value = field.value else { return Text(field.empty) }
         guard field.isNumber else { return Text(verbatim: value) }
         // Masked, the bullets would be read one by one; shown, the number is read digit by digit.
-        return numberShown ? Text(verbatim: value).speechSpellsOutCharacters() : Text("detail.hidden")
+        return numberShown ? Text(verbatim: value).speechSpellsOutCharacters() : Text(.detailHidden)
     }
 
     private func iconButton(

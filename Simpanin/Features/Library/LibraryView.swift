@@ -66,7 +66,7 @@ struct LibraryView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     if !library.loadFailed, !library.documents.isEmpty {
                         Label {
-                            Text("main.subtitle \(library.documents.count)")
+                            Text(.mainSubtitle(library.documents.count))
                         } icon: {
                             Image(systemName: "lock.shield").foregroundStyle(.tint).accessibilityHidden(true)
                         }
@@ -83,7 +83,7 @@ struct LibraryView: View {
                         ExpiryBanner(
                             documents: library.bannerDocuments, today: today, onOpen: { path.append($0.id) },
                             onHide: library.hideFromBanner)
-                        Text("main.allDocuments").font(.title3.weight(.semibold)).padding(.top, 8)
+                        Text(.mainAllDocuments).font(.title3.weight(.semibold)).padding(.top, 8)
                         LazyVGrid(columns: columns, spacing: 12) {
                             ForEach(library.documents) { document in
                                 NavigationLink(value: document.id) {
@@ -94,7 +94,7 @@ struct LibraryView: View {
                                     Button(role: .destructive) {
                                         Task { await library.delete(document.id) }
                                     } label: {
-                                        Label("button.delete", systemImage: "trash")
+                                        Label(.buttonDelete, systemImage: "trash")
                                     }
                                 }
                             }
@@ -105,7 +105,7 @@ struct LibraryView: View {
                             RecentlyDeletedView(library: library, documentScreen: documentScreen)
                         } label: {
                             GroupedRow(
-                                title: "list.recentlyDeleted", value: "\(library.deleted.count)", systemImage: "trash")
+                                title: .listRecentlyDeleted, value: "\(library.deleted.count)", systemImage: "trash")
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("list.recentlyDeleted")
@@ -116,7 +116,7 @@ struct LibraryView: View {
             }
             .background(Color(.systemGroupedBackground))
             .toast($library.notice)
-            .navigationTitle(Text("list.title"))
+            .navigationTitle(Text(.listTitle))
             .navigationDestination(for: DocumentID.self) { id in
                 // Still found in Baru dihapus right after Hapus, while the screen closes.
                 if let document = (library.documents + library.deleted).first(where: { $0.id == id }) {
@@ -148,13 +148,13 @@ struct LibraryView: View {
                         Task { await library.reload() }
                     })
             }
-            .alert(Text("recovery.passcodeNeeded"), isPresented: $passcodeNeededShown) {
+            .alert(Text(.recoveryPasscodeNeeded), isPresented: $passcodeNeededShown) {
                 if let url = URL.appSettings {
-                    Link(destination: url) { Text(ScreenText.openSettings) }
+                    Link(destination: url) { Text(.buttonOpenSettings) }
                 }
                 Button(role: .cancel) {
                 } label: {
-                    Text(ScreenText.cancel)
+                    Text(.buttonCancel)
                 }
             }
         }
@@ -166,10 +166,10 @@ struct LibraryView: View {
             Button {
                 library.saveError = nil
             } label: {
-                Text(ScreenText.okay)
+                Text(.buttonOk)
             }
         } message: {
-            if library.saveError == .storageFullOnSave { Text("saveFull.hint") }
+            if library.saveError == .storageFullOnSave { Text(.saveFullHint) }
         }
     }
 
@@ -202,7 +202,7 @@ struct LibraryView: View {
                     #endif
                 }
             } label: {
-                Label("main.lockNow", systemImage: "lock")
+                Label(.mainLockNow, systemImage: "lock")
             }
             .accessibilityIdentifier("list.lock")
         }
@@ -210,7 +210,7 @@ struct LibraryView: View {
             NavigationLink {
                 SettingsView(vault: vault, lock: lock, library: library, documentScreen: documentScreen)
             } label: {
-                Label("settings.title", systemImage: "gearshape")
+                Label(.settingsTitle, systemImage: "gearshape")
             }
             .accessibilityIdentifier("list.settings")
         }
@@ -225,7 +225,7 @@ struct LibraryView: View {
                     Button {
                         Task { await library.addSample() }
                     } label: {
-                        Label("debug.addSample", systemImage: "doc.badge.plus")
+                        Label(.debugAddSample, systemImage: "doc.badge.plus")
                     }
                     // Saving while the list can't load would only confuse; it can't harm the vault.
                     .disabled(library.loadFailed)

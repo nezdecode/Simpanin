@@ -32,13 +32,13 @@ nonisolated enum VaultNotice: Hashable, Sendable, CaseIterable {
 extension VaultNotice {
     nonisolated var message: LocalizedStringResource {
         switch self {
-        case .newestChangeMayBeLost: LocalizedStringResource("notice.newestChangeMayBeLost")
-        case .recoveredFromPages: LocalizedStringResource("notice.recoveredFromPages")
-        case .repairWaitingForSpace: LocalizedStringResource("notice.repairWaitingForSpace")
-        case .scanDropped: LocalizedStringResource("notice.scanDropped")
-        case .photosDropped: LocalizedStringResource("notice.photosDropped")
-        case .shareStopped: LocalizedStringResource("notice.shareStopped")
-        case .editDropped: LocalizedStringResource("notice.editDropped")
+        case .newestChangeMayBeLost: .noticeNewestChangeMayBeLost
+        case .recoveredFromPages: .noticeRecoveredFromPages
+        case .repairWaitingForSpace: .noticeRepairWaitingForSpace
+        case .scanDropped: .noticeScanDropped
+        case .photosDropped: .noticePhotosDropped
+        case .shareStopped: .noticeShareStopped
+        case .editDropped: .noticeEditDropped
         }
     }
 }

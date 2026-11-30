@@ -16,22 +16,22 @@ import VaultCore
 /// A type's name and tile colors. The colours only help tell types apart; the name is always
 /// shown too.
 nonisolated enum DocumentStyle {
-    private static let nameKeys: [DocumentType: String] = [
-        .ktp: "type.ktp", .sim: "type.sim", .simA: "type.simA", .simB1: "type.simB1", .simB2: "type.simB2",
-        .simC: "type.simC", .simC1: "type.simC1", .simC2: "type.simC2", .simD: "type.simD", .simD1: "type.simD1",
-        .simAUmum: "type.simAUmum", .simB1Umum: "type.simB1Umum", .simB2Umum: "type.simB2Umum",
-        .passport: "type.passport", .stnk: "type.stnk", .kk: "type.kk", .npwp: "type.npwp", .bpjs: "type.bpjs",
+    private static let names: [DocumentType: LocalizedStringResource] = [
+        .ktp: .typeKtp, .sim: .typeSim, .simA: .typeSimA, .simB1: .typeSimB1, .simB2: .typeSimB2,
+        .simC: .typeSimC, .simC1: .typeSimC1, .simC2: .typeSimC2, .simD: .typeSimD, .simD1: .typeSimD1,
+        .simAUmum: .typeSimAUmum, .simB1Umum: .typeSimB1Umum, .simB2Umum: .typeSimB2Umum,
+        .passport: .typePassport, .stnk: .typeStnk, .kk: .typeKk, .npwp: .typeNpwp, .bpjs: .typeBpjs,
     ]
 
     /// A type this build doesn't know, for example from a newer version, reads as "Lainnya".
     static func name(_ type: DocumentType) -> LocalizedStringResource {
-        LocalizedStringResource(String.LocalizationValue(nameKeys[type] ?? "type.other"))
+        names[type] ?? .typeOther
     }
 
     /// "NPWP · Kantor" for one-line rows. A blank label counts as none.
     static func name(_ type: DocumentType, label: String?) -> LocalizedStringResource {
         guard let label = shownLabel(label) else { return name(type) }
-        return "type.withLabel \(String(localized: name(type))) \(label)"
+        return .typeWithLabel(String(localized: name(type)), label)
     }
 
     static func shownLabel(_ label: String?) -> String? {

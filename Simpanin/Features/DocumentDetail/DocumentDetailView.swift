@@ -106,7 +106,7 @@ struct DocumentDetailView: View {
                             model.shareOpened()
                             shareShown = true
                         } label: {
-                            Label("detail.share", systemImage: "square.and.arrow.up")
+                            Label(.detailShare, systemImage: "square.and.arrow.up")
                         }
                         .accessibilityIdentifier("detail.share")
                     }
@@ -117,7 +117,7 @@ struct DocumentDetailView: View {
                             model.editOpened()
                             editShown = true
                         } label: {
-                            Text("detail.edit")
+                            Text(.detailEdit)
                         }
                         .accessibilityIdentifier("detail.edit")
                     }
@@ -156,7 +156,7 @@ struct DocumentDetailView: View {
         case .loading, .gone:
             ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failed:
-            LoadFailedView(title: "detail.loadFailed") { attempt += 1 }
+            LoadFailedView(title: .detailLoadFailed) { attempt += 1 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .loaded:
             loaded
@@ -210,7 +210,7 @@ struct DocumentDetailView: View {
                     Button(role: .destructive) {
                         Task { await model.delete() }
                     } label: {
-                        Text("button.delete")
+                        Text(.buttonDelete)
                     }
                     .accessibilityIdentifier("detail.delete")
                 }
@@ -225,12 +225,12 @@ struct DocumentDetailView: View {
         let label = DocumentStyle.shownLabel(document.label)
         if let deletedAt = document.deletedAt {
             let date = deletedAt.formatted(.indonesianDate(timeZone: .current))
-            guard let label else { return "detail.deleted \(date)" }
-            return "detail.labelDeleted \(label) \(date)"
+            guard let label else { return .detailDeleted(date) }
+            return .detailLabelDeleted(label, date)
         }
         let date = document.createdAt.formatted(.indonesianDate(timeZone: .current))
-        guard let label else { return "detail.added \(date)" }
-        return "detail.labelAdded \(label) \(date)"
+        guard let label else { return .detailAdded(date) }
+        return .detailLabelAdded(label, date)
     }
 
     private var validity: some View {
@@ -251,9 +251,9 @@ struct DocumentDetailView: View {
 
     private var bannerLine: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("detail.bannerHidden")
+            Text(.detailBannerHidden)
             Button(action: onShowInBanner) {
-                Text("detail.showInBanner")
+                Text(.detailShowInBanner)
             }
             .font(.footnote.weight(.semibold))
             .accessibilityIdentifier("detail.showInBanner")

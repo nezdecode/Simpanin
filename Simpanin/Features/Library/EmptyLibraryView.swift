@@ -22,13 +22,13 @@ struct EmptyLibraryView: View {
                 IconBadge(
                     systemImage: "lock.shield", size: 52, symbolFont: .system(size: 26), tint: Color(.onAccent),
                     background: .accentColor)
-                Text("empty.title").font(.title3.bold())
-                Text("empty.body").foregroundStyle(.secondary).multilineTextAlignment(.center)
+                Text(.emptyTitle).font(.title3.bold())
+                Text(.emptyBody).foregroundStyle(.secondary).multilineTextAlignment(.center)
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("list.empty")
             AddDocumentMenu(hasCamera: hasCamera, isDisabled: false, identifier: "list.empty.add", onAdd: onAdd) {
-                Text("main.add")
+                Text(.mainAdd)
             }
             .buttonStyle(.prominent(fillsWidth: false))
             .padding(.top, 12)

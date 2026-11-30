@@ -34,7 +34,7 @@ struct SimpaninApp: App {
                     RootView(vault: vault)
                 } else {
                     // A broken build (missing entitlements or Info.plist values) or a file system error.
-                    LoadFailedView(title: "setup.failed") { setup.retry() }
+                    LoadFailedView(title: .setupFailed) { setup.retry() }
                 }
             }
             .background(ScenePhaseWatcher(setup: setup))

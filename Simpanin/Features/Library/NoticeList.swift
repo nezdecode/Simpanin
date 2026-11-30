@@ -33,7 +33,7 @@ struct NoticeList: View {
                         Button {
                             onDismiss(notice)
                         } label: {
-                            Text(ScreenText.okay).fontWeight(.semibold)
+                            Text(.buttonOk).fontWeight(.semibold)
                         }
                     }
                 }

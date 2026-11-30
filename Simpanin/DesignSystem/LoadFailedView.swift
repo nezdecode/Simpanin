@@ -18,8 +18,8 @@ struct LoadFailedView: View {
     var title: LocalizedStringResource = Self.title
     let onRetry: () -> Void
 
-    nonisolated static let title = LocalizedStringResource("load.failedTitle")
-    nonisolated static let message = LocalizedStringResource("load.failedBody")
+    nonisolated static let title: LocalizedStringResource = .loadFailedTitle
+    nonisolated static let message: LocalizedStringResource = .loadFailedBody
 
     var body: some View {
         VStack(spacing: 16) {
@@ -30,7 +30,7 @@ struct LoadFailedView: View {
                 .accessibilityAddTraits(.isHeader)
             Text(Self.message).foregroundStyle(.secondary).multilineTextAlignment(.center)
             Button(action: onRetry) {
-                Text(ScreenText.retry)
+                Text(.buttonRetry)
             }
             .buttonStyle(.prominent(fillsWidth: false))
             .accessibilityIdentifier("load.retry")

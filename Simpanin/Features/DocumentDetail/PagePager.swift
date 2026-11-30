@@ -66,7 +66,7 @@ struct PagePager: View {
         .frame(height: 230)
         .accessibilityElement(children: .ignore)
         // The page number is the value, which VoiceOver reads again after each swipe up or down.
-        .accessibilityLabel(Text("detail.pages"))
+        .accessibilityLabel(Text(.detailPages))
         .accessibilityValue(Text(verbatim: accessibilityValue))
         .accessibilityAddTraits(canOpen(selection) ? .isButton : [])
         .modifier(PageAdjusting(selection: $selection, count: pages.count))
@@ -85,7 +85,7 @@ struct PagePager: View {
                         .frame(width: 7, height: 7)
                 }
             }
-            Text("review.pageOf \(selection + 1) \(pages.count)")
+            Text(.reviewPageOf(selection + 1, pages.count))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
@@ -96,8 +96,8 @@ struct PagePager: View {
 
     /// "1 dari 2", and why the page doesn't open when it can't.
     private var accessibilityValue: String {
-        let number = String(localized: "detail.pageNumber \(selection + 1) \(pages.count)")
-        return pageFailed(selection) ? "\(number), \(String(localized: "detail.pageFailed"))" : number
+        let number = String(localized: .detailPageNumber(selection + 1, pages.count))
+        return pageFailed(selection) ? "\(number), \(String(localized: .detailPageFailed))" : number
     }
 
     private func canOpen(_ index: Int) -> Bool {
@@ -116,7 +116,7 @@ struct PagePager: View {
             card { ProgressView() }
         case .failed:
             card {
-                Text("detail.pageFailed").font(.subheadline).foregroundStyle(.secondary)
+                Text(.detailPageFailed).font(.subheadline).foregroundStyle(.secondary)
                     .multilineTextAlignment(.center).padding()
             }
         case .shown(let image):

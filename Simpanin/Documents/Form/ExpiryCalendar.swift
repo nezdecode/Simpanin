@@ -37,7 +37,7 @@ struct ExpiryCalendar: View {
                     Button {
                         dismiss()
                     } label: {
-                        Text(ScreenText.cancel)
+                        Text(.buttonCancel)
                     }
                     .accessibilityIdentifier("review.expiryCancel")
                 }
@@ -46,7 +46,7 @@ struct ExpiryCalendar: View {
                         onPick(CalendarDate(utc: draft))
                         dismiss()
                     } label: {
-                        Text("review.pickDate")
+                        Text(.reviewPickDate)
                     }
                     .accessibilityIdentifier("review.expiryPick")
                 }

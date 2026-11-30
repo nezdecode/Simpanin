@@ -18,24 +18,24 @@ import VaultCore
 nonisolated enum ReviewText {
     /// The bar's button that replaces every page.
     static func rescan(_ source: ScanSource) -> LocalizedStringResource {
-        source == .photos ? "review.pickAgain" : "review.rescan"
+        source == .photos ? .reviewPickAgain : .reviewRescan
     }
 
     static func rescanConfirm(_ source: ScanSource) -> LocalizedStringResource {
-        source == .photos ? "review.pickAgainConfirm" : "review.rescanConfirm"
+        source == .photos ? .reviewPickAgainConfirm : .reviewRescanConfirm
     }
 
     /// Batal's question. Picked photos also say their originals stay in Photos.
     static func discardConfirm(_ source: ScanSource) -> LocalizedStringResource {
-        source == .photos ? "review.discardPhotosConfirm" : "review.discardConfirm"
+        source == .photos ? .reviewDiscardPhotosConfirm : .reviewDiscardConfirm
     }
 
     static func discardMessage(_ source: ScanSource) -> LocalizedStringResource? {
-        source == .photos ? "review.originalsKept" : nil
+        source == .photos ? .reviewOriginalsKept : nil
     }
 
     /// Under the pages: importing never moves or deletes the photo it came from.
     static func pagesFootnote(_ source: ScanSource) -> LocalizedStringResource? {
-        source == .photos ? "review.originalsStay" : nil
+        source == .photos ? .reviewOriginalsStay : nil
     }
 }

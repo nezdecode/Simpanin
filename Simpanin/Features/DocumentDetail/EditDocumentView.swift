@@ -61,7 +61,7 @@ struct EditDocumentView: View {
     var body: some View {
         NavigationStack {
             form
-                .navigationTitle(Text("edit.title"))
+                .navigationTitle(Text(.editTitle))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar { toolbar }
                 // VoiceOver's escape closes the keyboard while editing, and otherwise works like Batal.
@@ -72,7 +72,7 @@ struct EditDocumentView: View {
                 .safeAreaInset(edge: .bottom) {
                     if focusedField == nil {
                         SaveBar(
-                            title: "edit.save", saving: model.saving, isDisabled: !model.hasChanges, onSave: trySave)
+                            title: .editSave, saving: model.saving, isDisabled: !model.hasChanges, onSave: trySave)
                     }
                 }
                 .task(id: saves) {
@@ -133,7 +133,7 @@ struct EditDocumentView: View {
                 LabeledContent {
                     Text(DocumentStyle.name(model.document.type))
                 } label: {
-                    Text("review.type")
+                    Text(.reviewType)
                 }
                 .accessibilityIdentifier("edit.type")
             }
@@ -153,7 +153,7 @@ struct EditDocumentView: View {
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
-            Button(action: cancel) { Text(ScreenText.cancel) }
+            Button(action: cancel) { Text(.buttonCancel) }
                 .disabled(model.saving)
                 .accessibilityIdentifier("edit.cancel")
         }
@@ -163,7 +163,7 @@ struct EditDocumentView: View {
                 Button {
                     focusedField = nil
                 } label: {
-                    Text(ScreenText.done)
+                    Text(.buttonDone)
                 }
                 .accessibilityIdentifier("edit.done")
             }
@@ -208,14 +208,14 @@ extension EditDocumentView {
 extension View {
     /// "Buang perubahan?" after Batal; Lanjut edit is the default.
     fileprivate func discardAlert(isPresented: Binding<Bool>, onDiscard: @escaping () -> Void) -> some View {
-        alert(Text("edit.discardTitle"), isPresented: isPresented) {
-            Button(role: .destructive, action: onDiscard) { Text("review.discard") }
+        alert(Text(.editDiscardTitle), isPresented: isPresented) {
+            Button(role: .destructive, action: onDiscard) { Text(.reviewDiscard) }
             Button(role: .cancel) {
             } label: {
-                Text("edit.keepEditing")
+                Text(.editKeepEditing)
             }
         } message: {
-            Text("edit.discardMessage")
+            Text(.editDiscardMessage)
         }
     }
 
@@ -224,10 +224,10 @@ extension View {
     fileprivate func nikMissingAlert(
         isPresented: Binding<Bool>, onFill: @escaping () -> Void, onSave: @escaping () -> Void
     ) -> some View {
-        alert(Text("review.nikMissing"), isPresented: isPresented) {
-            Button(role: .cancel, action: onFill) { Text("review.fillNIK") }
+        alert(Text(.reviewNikMissing), isPresented: isPresented) {
+            Button(role: .cancel, action: onFill) { Text(.reviewFillNIK) }
                 .keyboardShortcut(.defaultAction)
-            Button(action: onSave) { Text("review.saveAnyway") }
+            Button(action: onSave) { Text(.reviewSaveAnyway) }
         }
     }
 
@@ -252,17 +252,17 @@ extension View {
         .alert(Text(FormText.duplicateTitle(name.wrappedValue)), isPresented: isPresented) {
             Button(role: .cancel) {
             } label: {
-                Text("review.goBack")
+                Text(.reviewGoBack)
             }
             .keyboardShortcut(.defaultAction)
             Button {
                 model.acceptDuplicate()
                 onSave()
             } label: {
-                Text("review.duplicate.save")
+                Text(.reviewDuplicateSave)
             }
         } message: {
-            Text("review.duplicate.message")
+            Text(.reviewDuplicateMessage)
         }
         .onChange(of: isPresented.wrappedValue) { _, shown in
             if !shown { model.duplicateAnswered() }
@@ -278,10 +278,10 @@ extension View {
             Button {
                 error.wrappedValue = nil
             } label: {
-                Text(ScreenText.okay)
+                Text(.buttonOk)
             }
         } message: {
-            if error.wrappedValue == .storageFullOnSave { Text("saveFull.hint") }
+            if error.wrappedValue == .storageFullOnSave { Text(.saveFullHint) }
         }
     }
 }

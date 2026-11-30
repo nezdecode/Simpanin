@@ -42,7 +42,7 @@ struct ReviewView: View {
         NavigationStack {
             Form {
                 Section {
-                    Label("review.onDevice", systemImage: "iphone")
+                    Label(.reviewOnDevice, systemImage: "iphone")
                         .foregroundStyle(.secondary)
                 }
                 ReviewPagesSection(
@@ -58,7 +58,7 @@ struct ReviewView: View {
                     Section {
                         HStack(spacing: 12) {
                             ProgressView()
-                            Text("review.reading")
+                            Text(.reviewReading)
                         }
                     }
                 } else {
@@ -78,7 +78,7 @@ struct ReviewView: View {
             .keepsFieldCopiesLocal(review.form.shownValues, whileEditing: focusedField != nil)
             // The number pad has no Return: Selesai in the bar, or a swipe down the form, closes it.
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(Text("review.title"))
+            .navigationTitle(Text(.reviewTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -86,7 +86,7 @@ struct ReviewView: View {
                     Button {
                         discardConfirmShown = true
                     } label: {
-                        Text(ScreenText.cancel)
+                        Text(.buttonCancel)
                     }
                     .disabled(review.saveInProgress)
                     .accessibilityIdentifier("review.cancel")
@@ -98,7 +98,7 @@ struct ReviewView: View {
                         Button {
                             focusedField = nil
                         } label: {
-                            Text(ScreenText.done)
+                            Text(.buttonDone)
                         }
                         .accessibilityIdentifier("review.done")
                     }
@@ -113,10 +113,10 @@ struct ReviewView: View {
             }
             // Batal throws the scan away, so it always asks first.
             .alert(Text(ReviewText.discardConfirm(source)), isPresented: $discardConfirmShown) {
-                Button(role: .destructive, action: onCancel) { Text("review.discard") }
+                Button(role: .destructive, action: onCancel) { Text(.reviewDiscard) }
                 Button(role: .cancel) {
                 } label: {
-                    Text("review.keepChecking")
+                    Text(.reviewKeepChecking)
                 }
             } message: {
                 if let message = ReviewText.discardMessage(source) { Text(message) }
@@ -133,7 +133,7 @@ struct ReviewView: View {
             // over the keyboard.
             .safeAreaInset(edge: .bottom) {
                 if focusedField == nil {
-                    SaveBar(title: "review.save", saving: review.saving, isDisabled: reading, onSave: trySave)
+                    SaveBar(title: .reviewSave, saving: review.saving, isDisabled: reading, onSave: trySave)
                 }
             }
             .sheet(isPresented: $typePickerShown) {
@@ -146,7 +146,7 @@ struct ReviewView: View {
                 if let left { review.fieldLeft(left) }
             }
             // Cancel roles, so VoiceOver's escape gesture answers like the default button.
-            .alert(Text("review.nikMissing"), isPresented: $nikMissingShown) {
+            .alert(Text(.reviewNikMissing), isPresented: $nikMissingShown) {
                 Button(role: .cancel) {
                     // Simpan stays visible until the NIK has focus, so asking ends only then.
                     UIApplication.shared.afterAlertCloses {
@@ -154,19 +154,19 @@ struct ReviewView: View {
                         focusedField = FieldKey.nik
                     }
                 } label: {
-                    Text("review.fillNIK")
+                    Text(.reviewFillNIK)
                 }
                 .keyboardShortcut(.defaultAction)
-                Button(action: saveWithoutNIK) { Text("review.saveAnyway") }
+                Button(action: saveWithoutNIK) { Text(.reviewSaveAnyway) }
             }
             // A page read as another document is saved with this one, so Simpan says so; Kembali is the default.
-            .alert(Text("review.otherPages"), isPresented: $otherPagesShown) {
+            .alert(Text(.reviewOtherPages), isPresented: $otherPagesShown) {
                 Button(role: .cancel) {
                 } label: {
-                    Text("review.goBack")
+                    Text(.reviewGoBack)
                 }
                 .keyboardShortcut(.defaultAction)
-                Button(action: onSave) { Text("review.otherPages.save") }
+                Button(action: onSave) { Text(.reviewOtherPagesSave) }
             } message: {
                 Text(verbatim: review.pageNotes.saveWarning ?? "")
             }
@@ -194,17 +194,17 @@ struct ReviewView: View {
             .alert(Text(FormText.duplicateTitle(duplicateName)), isPresented: $duplicateShown) {
                 Button(role: .cancel) {
                 } label: {
-                    Text("review.goBack")
+                    Text(.reviewGoBack)
                 }
                 .keyboardShortcut(.defaultAction)
                 Button {
                     review.acceptDuplicate()
                     onSave()
                 } label: {
-                    Text("review.duplicate.save")
+                    Text(.reviewDuplicateSave)
                 }
             } message: {
-                Text("review.duplicate.message")
+                Text(.reviewDuplicateMessage)
             }
             .onChange(of: duplicateShown) { _, shown in
                 if !shown { review.duplicateAnswered() }
@@ -226,7 +226,7 @@ struct ReviewView: View {
                 }
             } label: {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("review.type").foregroundStyle(Color.primary)
+                    Text(.reviewType).foregroundStyle(Color.primary)
                     if let note = review.typeNote {
                         WarningText(FormText.text(for: note, numberKey: review.numberKey, onType: true))
                     }

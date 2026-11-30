@@ -18,17 +18,17 @@ struct PasscodeSteps: View {
 
     private var stepTwo: LocalizedStringResource {
         switch method {
-        case .faceID, .faceIDTurnedOff: "onboarding.step2.faceID"
-        case .touchID: "onboarding.step2.touchID"
-        case .opticID, .passcode: "onboarding.step2.passcode"
+        case .faceID, .faceIDTurnedOff: .onboardingStep2FaceID
+        case .touchID: .onboardingStep2TouchID
+        case .opticID, .passcode: .onboardingStep2Passcode
         }
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            step(1, "onboarding.step1")
+            step(1, .onboardingStep1)
             step(2, stepTwo)
-            step(3, "onboarding.step3")
+            step(3, .onboardingStep3)
         }
         .padding(.top, 8)
     }

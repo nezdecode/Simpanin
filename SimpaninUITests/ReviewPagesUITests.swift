@@ -103,8 +103,7 @@ final class ReviewPagesUITests: UITestCase {
         XCTAssertEqual(
             app.descendants(matching: .any)["review.page.2"].label, "Halaman 2 dari 2, terbaca sebagai SIM A")
         screenshot("38 page badges at the largest text size")
-        app.swipeUp()
-        XCTAssertTrue(app.staticTexts["Halaman 2 terbaca sebagai SIM A, bukan KTP di halaman 1."].exists)
+        scroll(app, to: app.staticTexts["Halaman 2 terbaca sebagai SIM A, bukan KTP di halaman 1."])
         screenshot("39 page notes at the largest text size")
     }
 }

@@ -31,17 +31,17 @@ struct PhotoLoadingView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(action: onCancel) { Text(ScreenText.cancel) }
+                    Button(action: onCancel) { Text(.buttonCancel) }
                         .accessibilityIdentifier("photos.loadingCancel")
                 }
             }
         }
         // VoiceOver says why the screen is waiting, as nothing else on it changes.
-        .onAppear { AccessibilityNotification.Announcement(String(localized: "photos.loading")).post() }
+        .onAppear { AccessibilityNotification.Announcement(String(localized: .photosLoading)).post() }
     }
 
     /// One photo needs no count; with more, slow iCloud photos show the load is moving.
     private var text: Text {
-        count > 1 ? Text("photos.loadingProgress \(number) \(count)") : Text("photos.loading")
+        count > 1 ? Text(.photosLoadingProgress(number, count)) : Text(.photosLoading)
     }
 }

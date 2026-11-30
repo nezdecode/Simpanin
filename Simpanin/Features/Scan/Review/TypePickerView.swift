@@ -17,7 +17,6 @@ struct TypePickerView: View {
     @Binding var selection: DocumentType
     @Environment(\.dismiss) private var dismiss
 
-    /// After KTP and SIM, which have rows of their own.
     /// Every type besides KTP and the SIMs, which have rows of their own.
     static let types: [DocumentType] = [.passport, .stnk, .kk, .npwp, .bpjs, .other]
 
@@ -43,23 +42,23 @@ struct TypePickerView: View {
                         LabeledContent {
                             if selection.isSIM { Text(DocumentStyle.name(selection)) }
                         } label: {
-                            Text("typePicker.sim")
+                            Text(.typePickerSim)
                         }
                     }
                     .accessibilityIdentifier("typePicker.sim")
                     ForEach(Self.types, id: \.self) { typeRow($0) }
                 } footer: {
-                    Text("typePicker.footer")
+                    Text(.typePickerFooter)
                 }
             }
-            .navigationTitle(Text("review.type"))
+            .navigationTitle(Text(.reviewType))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
                         dismiss()
                     } label: {
-                        Text(ScreenText.cancel)
+                        Text(.buttonCancel)
                     }
                 }
             }
@@ -94,17 +93,17 @@ private struct SIMClassList: View {
             Section {
                 ForEach(TypePickerView.personalSIMClasses, id: \.self, content: row)
             } header: {
-                Text("simClass.personal")
+                Text(.simClassPersonal)
             }
             Section {
                 ForEach(TypePickerView.publicSIMClasses, id: \.self, content: row)
             } header: {
-                Text("simClass.public")
+                Text(.simClassPublic)
             } footer: {
-                Text("simClass.footer")
+                Text(.simClassFooter)
             }
         }
-        .navigationTitle(Text("simClass.title"))
+        .navigationTitle(Text(.simClassTitle))
     }
 
     private func row(_ type: DocumentType) -> some View {

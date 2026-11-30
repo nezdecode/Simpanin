@@ -28,15 +28,15 @@ struct WelcomeView: View {
                     IconBadge(
                         systemImage: "checkmark.shield", size: 72, symbolFont: .system(size: 34), tint: .accentColor,
                         background: Color(.accentSoft))
-                    Text("welcome.title")
+                    Text(.welcomeTitle)
                         .font(.title.bold())
                         .accessibilityAddTraits(.isHeader)
                         .accessibilityFocused($titleFocused)
                         .accessibilityIdentifier("welcome.title")
                     VStack(alignment: .leading, spacing: 20) {
                         point(WelcomeText.lockLine(for: method), systemImage: "lock")
-                        point("privacy.noAccount", systemImage: "person.slash")
-                        point("privacy.deviceOnly", systemImage: "iphone")
+                        point(.privacyNoAccount, systemImage: "person.slash")
+                        point(.privacyDeviceOnly, systemImage: "iphone")
                     }
                     .padding(.top, 16)
                 }
@@ -54,18 +54,18 @@ struct WelcomeView: View {
     private var actions: some View {
         VStack(spacing: 10) {
             if hasCamera {
-                choice("main.scan", systemImage: "camera", scan: .camera, emphasis: .primary)
+                choice(.mainScan, systemImage: "camera", scan: .camera, emphasis: .primary)
                     .accessibilityIdentifier("welcome.scan")
-                choice("main.pickPhotos", systemImage: "photo.on.rectangle", scan: .photos, emphasis: .secondary)
+                choice(.mainPickPhotos, systemImage: "photo.on.rectangle", scan: .photos, emphasis: .secondary)
                     .accessibilityIdentifier("welcome.photos")
             } else {
-                choice("main.pickPhotos", systemImage: "photo.on.rectangle", scan: .photos, emphasis: .primary)
+                choice(.mainPickPhotos, systemImage: "photo.on.rectangle", scan: .photos, emphasis: .primary)
                     .accessibilityIdentifier("welcome.photos")
             }
             Button {
                 Task { await lock.createVault(then: nil) }
             } label: {
-                Text("welcome.later").frame(maxWidth: .infinity, minHeight: 44)
+                Text(.welcomeLater).frame(maxWidth: .infinity, minHeight: 44)
             }
             .accessibilityIdentifier("welcome.later")
         }

@@ -28,9 +28,9 @@ struct ValiditySection: View {
         if type == .ktp {
             Section {
                 LabeledContent {
-                    Text("review.forLife")
+                    Text(.reviewForLife)
                 } label: {
-                    Text("review.validFor")
+                    Text(.reviewValidFor)
                 }
             }
         } else if hasExpiry {
@@ -55,7 +55,7 @@ struct ValiditySection: View {
                     } label: {
                         LabeledContent {
                             HStack(spacing: 6) {
-                                Text("review.expiryMissing")
+                                Text(.reviewExpiryMissing)
                                 DisclosureChevron()
                             }
                         } label: {
@@ -66,7 +66,7 @@ struct ValiditySection: View {
                 }
             } footer: {
                 // The date printed on an STNK is its five-year validity; the one that matters is the tax.
-                if type == .stnk { Text("review.taxHint") }
+                if type == .stnk { Text(.reviewTaxHint) }
             }
         }
     }

@@ -41,12 +41,12 @@ struct SettingsView: View {
                     LabeledContent {
                         Text(lock.autoLock.title)
                     } label: {
-                        Text("settings.autoLock")
+                        Text(.settingsAutoLock)
                     }
                 }
                 .accessibilityIdentifier("settings.autoLock")
             } header: {
-                Text("settings.security")
+                Text(.settingsSecurity)
             }
             Section {
                 NavigationLink {
@@ -58,7 +58,7 @@ struct SettingsView: View {
                             Text(library.deleted.count, format: .number)
                         }
                     } label: {
-                        Text("list.recentlyDeleted")
+                        Text(.listRecentlyDeleted)
                     }
                 }
                 .accessibilityIdentifier("settings.recentlyDeleted")
@@ -70,12 +70,12 @@ struct SettingsView: View {
                             Text(verbatim: oldVaults.totalSizeInBytes.formatted(.byteCount(style: .file)))
                         }
                     } label: {
-                        Text("settings.oldVaults")
+                        Text(.settingsOldVaults)
                     }
                 }
                 .accessibilityIdentifier("settings.oldVaults")
             } header: {
-                Text("settings.data")
+                Text(.settingsData)
             }
             #if DEBUG
                 Section {
@@ -91,16 +91,16 @@ struct SettingsView: View {
             Section {
             } footer: {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text("privacy.deviceOnly")
+                    Text(.privacyDeviceOnly)
                     Label {
-                        Text("settings.noAccount \(Bundle.main.shortVersion)")
+                        Text(.settingsNoAccount(Bundle.main.shortVersion))
                     } icon: {
                         Image(systemName: "checkmark.shield").foregroundStyle(.tint).accessibilityHidden(true)
                     }
                 }
             }
         }
-        .navigationTitle(Text("settings.title"))
+        .navigationTitle(Text(.settingsTitle))
         .task { await oldVaults.reload() }
     }
 }
