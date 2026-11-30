@@ -26,17 +26,33 @@ nonisolated enum FormText {
         }
     }
 
+    // swiftlint:disable cyclomatic_complexity - each case is a lookup in an exhaustive switch, not a branch
     /// The text of a reason. Three name the number that holds the birth date: the NIK on a KTP, the number
-    /// on a SIM. On the type, a lookalike is a SIM class read with a 1 for an I. The key is built as a plain
-    /// string: interpolated, the code would become an argument.
+    /// on a SIM, and any other number key reads as the NIK. On the type, a lookalike is a SIM class read
+    /// with a 1 for an I.
     static func reasonText(_ reason: CheckReason, numberKey: String?, onType: Bool = false) -> LocalizedStringResource {
-        var key = "review.reason." + reason.rawValue
-        if onType && reason == .lookalike { key += ".type" }
-        if [.noDateInNumber, .disagreesWithBirthDate, .sexDisagrees].contains(reason) {
-            key += numberKey == FieldKey.simNumber ? ".simNumber" : ".nik"
+        let onSIMNumber = numberKey == FieldKey.simNumber
+        return switch reason {
+        case .mixedLayout: .reviewReasonMixedLayout
+        case .impossibleDate: .reviewReasonImpossibleDate
+        case .disagreesWithBirthDate:
+            onSIMNumber ? .reviewReasonDisagreesWithBirthDateSimNumber : .reviewReasonDisagreesWithBirthDateNik
+        case .sexDisagrees: onSIMNumber ? .reviewReasonSexDisagreesSimNumber : .reviewReasonSexDisagreesNik
+        case .implausibleExpiry: .reviewReasonImplausibleExpiry
+        case .noDateInNumber: onSIMNumber ? .reviewReasonNoDateInNumberSimNumber : .reviewReasonNoDateInNumberNik
+        case .lookalike: onType ? .reviewReasonLookalikeType : .reviewReasonLookalike
+        case .oddCharacters: .reviewReasonOddCharacters
+        case .severalNumbers: .reviewReasonSeveralNumbers
+        case .severalDates: .reviewReasonSeveralDates
+        case .classUnclear: .reviewReasonClassUnclear
+        case .noDocumentRecognized: .reviewReasonNoDocumentRecognized
+        case .notFound: .reviewReasonNotFound
+        case .readFromAnotherLine: .reviewReasonReadFromAnotherLine
+        case .expiryUnconfirmed: .reviewReasonExpiryUnconfirmed
+        case .mayContinue: .reviewReasonMayContinue
         }
-        return LocalizedStringResource(String.LocalizationValue(key))
     }
+    // swiftlint:enable cyclomatic_complexity
 
     /// "Kamu sudah punya SIM A dengan nomor ini.": a KTP has a NIK, a SIM a number.
     static func duplicateTitle(_ name: DocumentType) -> LocalizedStringResource {
