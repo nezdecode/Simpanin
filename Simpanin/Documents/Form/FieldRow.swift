@@ -61,7 +61,7 @@ struct FieldRow: View {
             if let refusal {
                 RefusalText(refusal).accessibilityHidden(true)
             } else if let markReason {
-                WarningText("review.markWithReason \(String(localized: markReason))").accessibilityHidden(true)
+                WarningText(.reviewMarkWithReason(String(localized: markReason))).accessibilityHidden(true)
             }
             if let footnote {
                 Text(footnote).font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier(
@@ -71,8 +71,8 @@ struct FieldRow: View {
     }
 
     private var accessibilityLabel: Text {
-        if let refusal { return Text("review.labelWithReason \(title) \(String(localized: refusal))") }
-        if let markReason { return Text("review.labelWithMark \(title) \(String(localized: markReason))") }
+        if let refusal { return Text(.reviewLabelWithReason(title, String(localized: refusal))) }
+        if let markReason { return Text(.reviewLabelWithMark(title, String(localized: markReason))) }
         return Text(title)
     }
 
@@ -96,7 +96,7 @@ private struct DateField: View {
     @State private var draft = ""
 
     var body: some View {
-        TextField(text: $draft, prompt: Text("review.datePlaceholder")) {
+        TextField(text: $draft, prompt: Text(.reviewDatePlaceholder)) {
             Text(title)
         }
         .onAppear { draft = value }

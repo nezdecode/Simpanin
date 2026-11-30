@@ -178,11 +178,11 @@ extension ReviewModelTests {
         review.loadScan(Self.sim, pages: [try page()])
         let expiry = try #require(review.checkedFields.last)
         #expect(expiry.value == "04-01-2027")
-        #expect(expiry.title == "review.validUntil")
+        #expect(expiry.title.key == "review.validUntil")
         #expect(!expiry.isNumber)
         // A date read for a SIM is noted on an STNK too, under its "Pajak" title.
         review.type = .stnk
-        #expect(review.checkedFields.last?.title == "review.taxValidUntil")
+        #expect(review.checkedFields.last?.title.key == "review.taxValidUntil")
     }
 
     /// A KTP is valid for life and Simpan drops the date, so the bar mustn't show one under its card.

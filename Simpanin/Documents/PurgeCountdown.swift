@@ -20,11 +20,11 @@ nonisolated enum PurgeCountdown {
     }
 
     static func text(daysLeft: Int) -> LocalizedStringResource {
-        daysLeft == 0 ? "deleted.purgeToday" : "deleted.purgeIn \(daysLeft)"
+        daysLeft == 0 ? .deletedPurgeToday : .deletedPurgeIn(daysLeft)
     }
 
     /// The deleted document's notice, from the same count as its row.
     static func notice(daysLeft: Int) -> LocalizedStringResource {
-        daysLeft == 0 ? "deleted.noticeToday" : "deleted.noticeIn \(daysLeft)"
+        daysLeft == 0 ? .deletedNoticeToday : .deletedNoticeIn(daysLeft)
     }
 }

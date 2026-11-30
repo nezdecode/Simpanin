@@ -24,10 +24,10 @@ nonisolated enum DocumentFieldStyle {
     /// Any other key reads as the name; only keys from `keys(for:)` are ever shown.
     static func title(for key: String) -> LocalizedStringResource {
         switch key {
-        case FieldKey.nik: "field.nik"
-        case FieldKey.simNumber: "field.simNumber"
-        case FieldKey.birthDate: "field.birthDate"
-        default: "field.name"
+        case FieldKey.nik: .fieldNik
+        case FieldKey.simNumber: .fieldSimNumber
+        case FieldKey.birthDate: .fieldBirthDate
+        default: .fieldName
         }
     }
 
@@ -42,6 +42,6 @@ nonisolated enum DocumentFieldStyle {
 
     /// An STNK's date is its yearly tax; every other type's is its validity.
     static func validityTitle(for type: DocumentType) -> LocalizedStringResource {
-        type == .stnk ? "review.taxValidUntil" : "review.validUntil"
+        type == .stnk ? .reviewTaxValidUntil : .reviewValidUntil
     }
 }

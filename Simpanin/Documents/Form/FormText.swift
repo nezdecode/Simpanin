@@ -19,10 +19,10 @@ nonisolated enum FormText {
     static func text(for note: DocumentForm.Note, numberKey: String?, onType: Bool = false) -> LocalizedStringResource {
         switch note {
         case .refusal(let problem): reason(for: problem)
-        case .mark(nil): "review.checkAgain"
+        case .mark(nil): .reviewCheckAgain
         case .mark(let reason?):
-            "review.markWithReason \(String(localized: reasonText(reason, numberKey: numberKey, onType: onType)))"
-        case .dateFromAnotherType: "review.markWithReason \(String(localized: "review.dateFromAnotherType"))"
+            .reviewMarkWithReason(String(localized: reasonText(reason, numberKey: numberKey, onType: onType)))
+        case .dateFromAnotherType: .reviewMarkWithReason(String(localized: .reviewDateFromAnotherType))
         }
     }
 
@@ -40,14 +40,14 @@ nonisolated enum FormText {
 
     /// "Kamu sudah punya SIM A dengan nomor ini.": a KTP has a NIK, a SIM a number.
     static func duplicateTitle(_ name: DocumentType) -> LocalizedStringResource {
-        name == .ktp ? "review.duplicate.ktp" : "review.duplicate.sim \(String(localized: DocumentStyle.name(name)))"
+        name == .ktp ? .reviewDuplicateKtp : .reviewDuplicateSim(String(localized: DocumentStyle.name(name)))
     }
 
     static func reason(for problem: DocumentForm.FieldProblem) -> LocalizedStringResource {
         switch problem {
-        case .notADate: "review.notADate"
-        case .birthDateInFuture: "review.birthDateInFuture"
-        case .nikLength: "review.nikLength"
+        case .notADate: .reviewNotADate
+        case .birthDateInFuture: .reviewBirthDateInFuture
+        case .nikLength: .reviewNikLength
         }
     }
 }

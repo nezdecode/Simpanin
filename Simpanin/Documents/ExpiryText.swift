@@ -20,15 +20,15 @@ nonisolated enum ExpiryText {
 
     static func text(type: DocumentType, expiry: CalendarDate?, today: CalendarDate) -> LocalizedStringResource {
         guard let expiry else {
-            if type == .ktp { return "expiry.lifetime" }
+            if type == .ktp { return .expiryLifetime }
             // An STNK's date is its yearly tax, not the card's five-year validity.
-            if type == .stnk { return "expiry.taxMissing" }
+            if type == .stnk { return .expiryTaxMissing }
             // Read from the type and an empty date alone, as the list shows it without decrypting.
-            return hasPrintedExpiry(type) ? "expiry.missing" : "expiry.none"
+            return hasPrintedExpiry(type) ? .expiryMissing : .expiryNone
         }
         let tax = type == .stnk
         let near = status(tax: tax, left: days(from: today, to: expiry), date: shortDate(expiry, today: today))
-        return near ?? (tax ? "expiry.tax \(expiry.displayText)" : "expiry.valid \(expiry.displayText)")
+        return near ?? (tax ? .expiryTax(expiry.displayText) : .expiryValid(expiry.displayText))
     }
 
     /// Types with a printed expiry; one saved without a date is missing it, not without one.
@@ -44,11 +44,11 @@ nonisolated enum ExpiryText {
             // only "Belum diisi", as in Periksa data. The tiles have no title, so they keep the long texts.
             if hasPrintedExpiry(type) {
                 return ValidityLines(
-                    title: DocumentFieldStyle.validityTitle(for: type), value: .phrase("review.expiryMissing"),
+                    title: DocumentFieldStyle.validityTitle(for: type), value: .phrase(.reviewExpiryMissing),
                     status: nil)
             }
             return ValidityLines(
-                title: "review.validFor", value: .phrase(text(type: type, expiry: nil, today: today)), status: nil)
+                title: .reviewValidFor, value: .phrase(text(type: type, expiry: nil, today: today)), status: nil)
         }
         let left = days(from: today, to: expiry)
         // Always with the year here: the date above it already has one.
@@ -61,10 +61,10 @@ nonisolated enum ExpiryText {
     /// Only for a date that's past, today or within the window.
     private static func status(tax: Bool, left: Int, date: String) -> LocalizedStringResource? {
         switch left {
-        case ..<0: tax ? "expiry.taxExpired \(date)" : "expiry.expired \(date)"
-        case 0: tax ? "expiry.taxToday" : "expiry.today"
-        case 1...soonWindow: tax ? "expiry.taxSoon \(left)" : "expiry.soon \(left)"
-        default: nil
+        case ..<0: return tax ? .expiryTaxExpired(date) : .expiryExpired(date)
+        case 0: return tax ? .expiryTaxToday : .expiryToday
+        case 1...soonWindow: return tax ? .expiryTaxSoon(left) : .expirySoon(left)
+        default: return nil
         }
     }
 
