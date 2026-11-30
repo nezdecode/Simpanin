@@ -125,8 +125,7 @@ final class ReviewUITests: UITestCase {
         openReview(app)
         app.buttons["review.type"].tap()
         app.buttons["typePicker.stnk"].tap()
-        app.swipeUp()
-        XCTAssertTrue(app.staticTexts["Pajak berlaku sampai"].waitForExistence(timeout: 5))
+        scroll(app, to: app.staticTexts["Pajak berlaku sampai"])
         XCTAssertTrue(app.staticTexts["Tanggal pajak tahunan, bukan masa berlaku STNK 5 tahun."].exists)
         XCTAssertTrue(app.staticTexts["Belum diisi"].exists)
         let marks = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Periksa lagi"))
@@ -202,8 +201,7 @@ final class ReviewUITests: UITestCase {
         XCTAssertTrue(app.textFields["review.field.simNumber"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.textFields["review.field.nik"].exists)
         // A form builds its rows as they scroll in, and the expiry is the last one.
-        app.swipeUp()
-        XCTAssertTrue(app.descendants(matching: .any)["review.expiry"].waitForExistence(timeout: 5))
+        scroll(app, to: app.descendants(matching: .any)["review.expiry"])
         // The synthetic KTP has no expiry, so the SIM's shows as missing, never as today.
         XCTAssertTrue(app.staticTexts["Belum diisi"].exists)
         // Opening the calendar sets nothing: only Pilih does, so Batal leaves it missing.
@@ -223,9 +221,7 @@ final class ReviewUITests: UITestCase {
         app.buttons["typePicker.sim"].tap()
         XCTAssertTrue(app.buttons["typePicker.sim-c"].waitForExistence(timeout: 5))
         app.buttons["typePicker.sim-c"].tap()
-        app.swipeUp()
-        let expiry = app.descendants(matching: .any)["review.expiry"]
-        XCTAssertTrue(expiry.waitForExistence(timeout: 5))
+        let expiry = scroll(app, to: app.descendants(matching: .any)["review.expiry"])
         let year = Calendar(identifier: .gregorian).component(.year, from: .now)
         let showing = { (year: Int) in
             app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "\(year)")).firstMatch

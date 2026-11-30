@@ -78,14 +78,14 @@ final class DeletedDetailUITests: UITestCase {
         bin.tap()
         XCTAssertTrue(rows(app).firstMatch.waitForExistence(timeout: 5))
         openDeleted(app)
-        _ = scrolledTo(app, "detail.restore")
+        scroll(app, to: app.buttons["detail.restore"])
     }
 
     @MainActor
     func testRestoreReturnsToRecentlyDeleted() throws {
         let app = deletedSample()
         openDeleted(app)
-        scrolledTo(app, "detail.restore").tap()
+        scroll(app, to: app.buttons["detail.restore"]).tap()
         XCTAssertTrue(app.navigationBars["Baru dihapus"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Tidak ada dokumen yang baru dihapus"].waitForExistence(timeout: 5))
         app.navigationBars.buttons.element(boundBy: 0).tap()
@@ -97,7 +97,7 @@ final class DeletedDetailUITests: UITestCase {
     func testDeletePermanentlyAsksFirst() throws {
         let app = deletedSample()
         openDeleted(app)
-        scrolledTo(app, "detail.deletePermanently").tap()
+        scroll(app, to: app.buttons["detail.deletePermanently"]).tap()
         let alert = app.alerts["Hapus permanen?"]
         XCTAssertTrue(alert.waitForExistence(timeout: 5))
         XCTAssertTrue(alert.staticTexts["Dokumen ini dan kuncinya hilang, dan tidak bisa dipulihkan."].exists)
@@ -105,7 +105,7 @@ final class DeletedDetailUITests: UITestCase {
         alert.buttons["Batal"].tap()
         XCTAssertTrue(app.buttons["detail.restore"].waitForExistence(timeout: 5))
 
-        scrolledTo(app, "detail.deletePermanently").tap()
+        scroll(app, to: app.buttons["detail.deletePermanently"]).tap()
         XCTAssertTrue(alert.waitForExistence(timeout: 5))
         alert.buttons["Hapus permanen"].tap()
         XCTAssertTrue(app.navigationBars["Baru dihapus"].waitForExistence(timeout: 5))
@@ -120,7 +120,7 @@ final class DeletedDetailUITests: UITestCase {
     func testAFailedDeletePermanentlyShowsTheAlert() throws {
         let app = deletedSample(["-SimpaninUITestBinError"])
         openDeleted(app)
-        scrolledTo(app, "detail.deletePermanently").tap()
+        scroll(app, to: app.buttons["detail.deletePermanently"]).tap()
         app.alerts["Hapus permanen?"].buttons["Hapus permanen"].tap()
         let alert = app.alerts["Perubahan belum tersimpan. Coba lagi."]
         XCTAssertTrue(alert.waitForExistence(timeout: 5))
@@ -133,7 +133,7 @@ final class DeletedDetailUITests: UITestCase {
     func testAFailedRestoreShowsTheAlert() throws {
         let app = deletedSample(["-SimpaninUITestBinError"])
         openDeleted(app)
-        scrolledTo(app, "detail.restore").tap()
+        scroll(app, to: app.buttons["detail.restore"]).tap()
         let alert = app.alerts["Perubahan belum tersimpan. Coba lagi."]
         XCTAssertTrue(alert.waitForExistence(timeout: 5))
         alert.buttons.firstMatch.tap()
@@ -184,7 +184,7 @@ final class DeletedDetailUITests: UITestCase {
         let app = deletedSample(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
         openDeleted(app)
         screenshot("62 deleted document at the largest text size")
-        _ = scrolledTo(app, "detail.restore")
+        scroll(app, to: app.buttons["detail.restore"])
         screenshot("63 deleted document's buttons at the largest text size")
     }
 }
