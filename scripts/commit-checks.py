@@ -7,6 +7,7 @@
 # Messages name a file and line, never a number that might be a real NIK.
 
 import datetime
+import json
 import os
 import re
 import subprocess
@@ -186,11 +187,80 @@ def release_identity_problems(all_files):
     return problems
 
 
+CATALOG = 'Simpanin/Resources/Localizable.xcstrings'
+
+
+def string_literals(text):
+    """(offset, contents) of each one-line string literal in Swift source, including those nested in an
+    interpolation, like "\\(String(localized: "a.b"))". Comments and multi-line literals are skipped."""
+    found = []
+
+    def literal(start):  # text[start] is '"'; returns the offset after the closing quote
+        end = start + 1
+        while end < len(text) and text[end] not in '"\n':
+            if text.startswith('\\(', end):
+                depth, end = 1, end + 2
+                while end < len(text) and depth:
+                    if text[end] == '"':
+                        end = literal(end)
+                        continue
+                    depth += text[end] == '('
+                    depth -= text[end] == ')'
+                    end += 1
+            else:
+                end += 2 if text[end] == '\\' else 1
+        found.append((start, text[start + 1:end]))
+        return end + 1
+
+    skips = {'//': '\n', '/*': '*/', '"""': '"""'}
+    offset = 0
+    while offset < len(text):
+        opening = next((opening for opening in skips if text.startswith(opening, offset)), None)
+        if opening:
+            close = text.find(skips[opening], offset + len(opening))
+            offset = len(text) if close < 0 else close + len(skips[opening])
+        elif text[offset] == '"':
+            offset = literal(offset)
+        else:
+            offset += 1
+    return sorted(found)
+
+
+def catalog_keys(source):
+    """The catalog's keys without their arguments: "banner.more %lld" is "banner.more"."""
+    return {key.split(' ')[0] for key in json.loads(source(CATALOG))['strings']}
+
+
+def key_problems(lines, source, keys):
+    """A catalog key written as a string in the app, on an added line. Whole files are read, so an
+    identifier whose argument wraps onto the next line is still seen as one."""
+    added = {}
+    for path, number, _ in lines:
+        if path.startswith('Simpanin/') and path.endswith('.swift') and not path.startswith('Simpanin/Debug/'):
+            added.setdefault(path, set()).add(number)
+    problems = []
+    for path, numbers in sorted(added.items()):
+        text = source(path)
+        for start, contents in string_literals(text):
+            before = text[:start]
+            number = before.count('\n') + 1
+            if (number not in numbers or contents.split(' ')[0] not in keys
+                    or before.rstrip().endswith('accessibilityIdentifier(')):
+                continue
+            problems.append(f'{path}:{number}: "{contents}" is a catalog key written as a string; '
+                            'use its generated symbol, like Text(.buttonOk), or give an accessibility identifier '
+                            'a name that is not a key')
+    return problems
+
+
 def staged(all_files):
     problems = []
     if not all_files and git('symbolic-ref', '--short', '-q', 'HEAD', check=False).strip() == 'main':
         problems.append('this is main: commit on a branch, and merge through a pull request (CONTRIBUTING.md)')
-    problems += line_problems(changed_lines(all_files))
+    lines = list(changed_lines(all_files))
+    source = (lambda path: open(path, encoding='utf-8').read()) if all_files else (lambda path: git('show', ':' + path))
+    problems += line_problems(lines)
+    problems += key_problems(lines, source, catalog_keys(source))
     problems += header_problems(all_files)
     problems += release_identity_problems(all_files)
     return problems
@@ -281,7 +351,10 @@ def main():
         problems, label = message(sys.argv[2]), 'commit-msg'
     elif len(sys.argv) == 3 and sys.argv[1] == 'commit':
         # A later commit can remove what an earlier one added, but a merge commit keeps both in history.
-        problems, label = line_problems(changed_lines(False, sys.argv[2])), f'commit {sys.argv[2][:7]}'
+        lines = list(changed_lines(False, sys.argv[2]))
+        source = lambda path: git('show', f'{sys.argv[2]}:{path}')
+        problems = line_problems(lines) + key_problems(lines, source, catalog_keys(source))
+        label = f'commit {sys.argv[2][:7]}'
     else:
         print('usage: commit-checks.py staged [--all] | message <file> | commit <sha>', file=sys.stderr)
         return 2

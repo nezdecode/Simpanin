@@ -137,6 +137,7 @@ nonisolated struct PageNotes: Equatable {
         guard DocumentFieldStyle.keys(for: chosen).isEmpty else {
             return String(localized: .pageNotesSavedAs(Self.name(chosen)))
         }
+        // swiftlint:disable:next string_key_literal - one key per type, which a test checks for every type
         return String(localized: String.LocalizationValue("pageNotes.savedAs." + chosen.rawValue))
     }
 
@@ -180,6 +181,7 @@ nonisolated struct PageNotes: Equatable {
         guard DocumentFieldStyle.keys(for: chosen).isEmpty else {
             return String(localized: .pageNotesSeveral)
         }
+        // swiftlint:disable:next string_key_literal - one key per type, which a test checks for every type
         return String(localized: String.LocalizationValue("pageNotes.severalNot." + chosen.rawValue))
     }
 
