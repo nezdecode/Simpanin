@@ -16,6 +16,7 @@ Before every commit, the hooks in `scripts/hooks` refuse:
 - images and PDFs outside `Fixtures/Synthetic/`, and the private files the repository ignores;
 - Swift files that fail swift-format or SwiftLint, or break the app's folder rules (CODING.md, section 1);
 - a commit on `main`;
+- a string in the app that equals a key of the string catalog, other than an accessibility identifier (name the text by its generated symbol, CODING.md section 4);
 - a 16-digit number that isn't a test NIK, in the changes or the message;
 - a new Swift file whose header doesn't name you, as Xcode does, or is dated after today (headers use d/M/yy);
 - a path into the private notes folder, or a reference to the private specification by name, in a public file or a commit message;
