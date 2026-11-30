@@ -36,7 +36,7 @@ struct ReviewPagesSection: View {
     /// A page with a badge is said in amber like a mark, so it's seen when the screen is skimmed.
     private var footer: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("review.pages \(thumbnails.count)")
+            Text(.reviewPages(thumbnails.count))
             if let footnote { Text(footnote) }
             ForEach(notes.lines, id: \.text) { line in
                 if line.isMarked { WarningText(verbatim: line.text) } else { Text(verbatim: line.text) }

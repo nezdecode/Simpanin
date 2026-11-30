@@ -93,7 +93,7 @@ nonisolated struct PageNotes: Equatable {
     var lines: [Line] {
         var lines: [Line] = []
         if showsSource, let source {
-            lines.append(Line(text: String(localized: "pageNotes.source \(source + 1)"), isMarked: false))
+            lines.append(Line(text: String(localized: .pageNotesSource(source + 1)), isMarked: false))
         }
         let groups = groups
         let marked = groups.filter(\.note.isMarked)
@@ -115,7 +115,7 @@ nonisolated struct PageNotes: Equatable {
         guard !marked.isEmpty else { return nil }
         var sentences: [String]
         if marked.count > 2 {
-            sentences = [String(localized: "pageNotes.several")]
+            sentences = [String(localized: .pageNotesSeveral)]
         } else if showsSource {
             sentences = marked.map(sentence)
         } else {
@@ -127,7 +127,7 @@ nonisolated struct PageNotes: Equatable {
             }
         }
         // As in the footer: fields read from a KTP and saved as a SIM A would otherwise go unsaid.
-        if showsSource, let source { sentences.append(String(localized: "pageNotes.source \(source + 1)")) }
+        if showsSource, let source { sentences.append(String(localized: .pageNotesSource(source + 1))) }
         return (sentences + [savedAs]).joined(separator: " ")
     }
 
@@ -135,15 +135,15 @@ nonisolated struct PageNotes: Equatable {
     /// like "paspor"; its key is built as a plain string, as in `several`.
     private var savedAs: String {
         guard DocumentFieldStyle.keys(for: chosen).isEmpty else {
-            return String(localized: "pageNotes.savedAs \(Self.name(chosen))")
+            return String(localized: .pageNotesSavedAs(Self.name(chosen)))
         }
         return String(localized: String.LocalizationValue("pageNotes.savedAs." + chosen.rawValue))
     }
 
     /// What VoiceOver reads for a page, counted from 0.
     func accessibilityLabel(page: Int) -> String {
-        guard let detail = detail(page) else { return String(localized: "review.pageOf \(page + 1) \(notes.count)") }
-        return String(localized: "pageNotes.labelWith \(page + 1) \(notes.count) \(detail)")
+        guard let detail = detail(page) else { return String(localized: .reviewPageOf(page + 1, notes.count)) }
+        return String(localized: .pageNotesLabelWith(page + 1, notes.count, detail))
     }
 
     /// Pages with the same note, in the order they first appear; page numbers count from 1.
@@ -161,16 +161,16 @@ nonisolated struct PageNotes: Equatable {
     }
 
     private func sentence(_ group: (note: Note, pages: [Int])) -> String {
-        let pages = String(localized: "pageNotes.pages \(Self.list(group.pages))")
+        let pages = String(localized: .pageNotesPages(Self.list(group.pages)))
         switch group.note {
         case .otherType(let type):
             let source = (source ?? 0) + 1
             return String(
-                localized: "pageNotes.otherType \(pages) \(Self.name(type)) \(Self.name(sourceType)) \(source)")
-        case .otherCard(let type): return String(localized: "pageNotes.otherCard \(pages) \(Self.name(type))")
-        case .readAs(let type): return String(localized: "pageNotes.readAs \(pages) \(Self.name(type))")
-        case .classUnread: return String(localized: "pageNotes.classUnread \(pages)")
-        case .unsureNumber(let type): return String(localized: "pageNotes.unsureNumber \(pages) \(Self.name(type))")
+                localized: .pageNotesOtherType(pages, Self.name(type), Self.name(sourceType), source))
+        case .otherCard(let type): return String(localized: .pageNotesOtherCard(pages, Self.name(type)))
+        case .readAs(let type): return String(localized: .pageNotesReadAs(pages, Self.name(type)))
+        case .classUnread: return String(localized: .pageNotesClassUnread(pages))
+        case .unsureNumber(let type): return String(localized: .pageNotesUnsureNumber(pages, Self.name(type)))
         }
     }
 
@@ -178,7 +178,7 @@ nonisolated struct PageNotes: Equatable {
     /// as a plain string: interpolated, the type would become an argument.
     private var several: String {
         guard DocumentFieldStyle.keys(for: chosen).isEmpty else {
-            return String(localized: "pageNotes.several")
+            return String(localized: .pageNotesSeveral)
         }
         return String(localized: String.LocalizationValue("pageNotes.severalNot." + chosen.rawValue))
     }
@@ -186,14 +186,14 @@ nonisolated struct PageNotes: Equatable {
     private func detail(_ page: Int) -> String? {
         switch notes[page] {
         case .otherType(let type)?, .readAs(let type)?:
-            return String(localized: "pageNotes.label.readAs \(Self.name(type))")
-        case .otherCard(let type)?: return String(localized: "pageNotes.label.otherCard \(Self.name(type))")
-        case .classUnread?: return String(localized: "pageNotes.label.classUnread")
-        case .unsureNumber(let type)?: return String(localized: "pageNotes.label.unsureNumber \(Self.name(type))")
+            return String(localized: .pageNotesLabelReadAs(Self.name(type)))
+        case .otherCard(let type)?: return String(localized: .pageNotesLabelOtherCard(Self.name(type)))
+        case .classUnread?: return String(localized: .pageNotesLabelClassUnread)
+        case .unsureNumber(let type)?: return String(localized: .pageNotesLabelUnsureNumber(Self.name(type)))
         case nil:
             // Said only where it helps: the source isn't page 1, or other pages have notes.
             guard page == source, showsSource || notes.contains(where: { $0 != nil }) else { return nil }
-            return String(localized: "pageNotes.label.source")
+            return String(localized: .pageNotesLabelSource)
         }
     }
 

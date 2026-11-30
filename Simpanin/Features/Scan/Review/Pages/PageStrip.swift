@@ -37,7 +37,7 @@ struct PageStrip: View {
                     .opacity(isEnabled ? 1 : 0.4)
                     // Read as its number, never as an image, so VoiceOver can't offer to describe the card aloud.
                     .accessibilityLabel(Text(verbatim: notes.accessibilityLabel(page: index)))
-                    .accessibilityHint(Text("review.pageOpenHint"))
+                    .accessibilityHint(Text(.reviewPageOpenHint))
                     .accessibilityIdentifier("review.page.\(index + 1)")
                 }
             }

@@ -163,22 +163,22 @@ struct ScanFlowView: View {
             Button(action: scanAgain) { Text(ReviewText.rescan(source)) }
         }
         .alert(
-            Text("photos.failed"),
+            Text(.photosFailed),
             isPresented: Binding {
                 photos.loadFailed
             } set: {
                 if !$0 { photos.failureSeen() }
             }
         ) {
-            Button(action: photos.failureSeen) { Text(ScreenText.okay) }
+            Button(action: photos.failureSeen) { Text(.buttonOk) }
         } message: {
-            Text("photos.failed.message")
+            Text(.photosFailedMessage)
         }
-        .alert(Text("review.pageFailed"), isPresented: $pageFailedShown) {
+        .alert(Text(.reviewPageFailed), isPresented: $pageFailedShown) {
             Button {
                 if review.pages.isEmpty { end() }
             } label: {
-                Text(ScreenText.okay)
+                Text(.buttonOk)
             }
         }
         .alert(
@@ -188,10 +188,10 @@ struct ScanFlowView: View {
             Button {
                 review.saveError = nil
             } label: {
-                Text(ScreenText.okay)
+                Text(.buttonOk)
             }
         } message: {
-            if review.saveError == .storageFullOnSave { Text("saveFull.hint") }
+            if review.saveError == .storageFullOnSave { Text(.saveFullHint) }
         }
     }
 
