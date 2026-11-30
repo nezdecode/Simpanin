@@ -41,10 +41,10 @@ nonisolated enum UnlockMethod: Equatable, Sendable {
 
     var caption: LocalizedStringResource {
         switch self {
-        case .faceID: "unlock.faceID"
-        case .touchID: "unlock.touchID"
-        case .opticID: "unlock.opticID"
-        case .passcode, .faceIDTurnedOff: "unlock.passcode"
+        case .faceID: .unlockFaceID
+        case .touchID: .unlockTouchID
+        case .opticID: .unlockOpticID
+        case .passcode, .faceIDTurnedOff: .unlockPasscode
         }
     }
 

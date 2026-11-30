@@ -31,9 +31,9 @@ nonisolated enum AutoLock: String, CaseIterable, Sendable {
 
     var title: LocalizedStringResource {
         switch self {
-        case .immediately: "autoLock.immediately"
-        case .oneMinute: "autoLock.oneMinute"
-        case .fiveMinutes: "autoLock.fiveMinutes"
+        case .immediately: .autoLockImmediately
+        case .oneMinute: .autoLockOneMinute
+        case .fiveMinutes: .autoLockFiveMinutes
         }
     }
 

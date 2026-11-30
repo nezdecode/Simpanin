@@ -24,7 +24,7 @@ struct SaveBar: View {
             if saving {
                 HStack(spacing: 8) {
                     ProgressView().tint(Color(.onAccent))
-                    Text("review.saving")
+                    Text(.reviewSaving)
                 }
             } else {
                 Text(title)
