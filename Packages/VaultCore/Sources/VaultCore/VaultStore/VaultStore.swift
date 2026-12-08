@@ -194,9 +194,14 @@ public actor VaultStore {
     @discardableResult
     public func open() async throws -> OpenReport {
         if let openTask { return try await openTask.value }
-        let task = Task { try await self.performOpen() }
+        // The task forgets itself as it ends, before any waiter resumes, so a call that comes
+        // later never joins a finished open. It inherits this actor, so it can't start before
+        // the assignment below.
+        let task = Task {
+            defer { self.openTask = nil }
+            return try await self.performOpen()
+        }
         openTask = task
-        defer { openTask = nil }
         return try await task.value
     }
 
