@@ -1,7 +1,7 @@
 #!/bin/bash
-# Archives main for the App Store and checks the archive. It refuses code that isn't on GitHub or that the
-# app's tests never passed on, and an archive that isn't the App Store app: signed with another Keychain
-# group, an update couldn't read the key of anyone's vault.
+# Archives main, checks the archive, and after a y uploads it to TestFlight and tags the commit. It refuses
+# code that isn't on GitHub or that the app's tests never passed on, and an archive that isn't the App Store
+# app: signed with another Keychain group, an update couldn't read the key of anyone's vault.
 #   scripts/release.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -31,6 +31,8 @@ version="$(sed -n 's/.*MARKETING_VERSION = \(.*\);/\1/p' Simpanin.xcodeproj/proj
 [ "$(grep -c . <<< "$version")" = 1 ] || refuse "the project needs one MARKETING_VERSION, the same in every configuration"
 # Every merge into main raises it, so no build number has to be kept in the project.
 build="$(git rev-list --count --first-parent HEAD)"
+tag="v$version-$build"
+! git rev-parse -q --verify "refs/tags/$tag" > /dev/null || refuse "$tag is already uploaded; App Store Connect takes a build number once"
 
 mkdir -p build
 folder="$(mktemp -d "build/release-$(date +%Y%m%d-%H%M%S)-XXXX")"
@@ -70,3 +72,33 @@ for line in wrong:
 sys.exit(1 if wrong else 0)
 PY
 echo "release.sh: archived and checked Simpanin $version ($build): $archive"
+
+answer=""
+read -r -p "Upload it to TestFlight and push the tag $tag to GitHub? [y/N] " answer || true
+[ "$answer" = y ] || refuse "nothing uploaded"
+
+# Left to itself, Xcode may change the build number on the way, and the tag would name another build.
+cat > "$folder/options.plist" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>method</key>
+	<string>app-store-connect</string>
+	<key>destination</key>
+	<string>upload</string>
+	<key>manageAppVersionAndBuildNumber</key>
+	<false/>
+</dict>
+</plist>
+PLIST
+echo "release.sh: uploading (log: $folder/upload.log)"
+if ! xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$folder/options.plist" \
+  -exportPath "$folder/export" -allowProvisioningUpdates > "$folder/upload.log" 2>&1; then
+  grep -E 'error:' "$folder/upload.log" | head -5 >&2 || true
+  refuse "the upload failed; see $folder/upload.log"
+fi
+git tag "$tag"
+git push -q origin "refs/tags/$tag" \
+  || refuse "Simpanin $version ($build) is uploaded, but its tag isn't on GitHub: git push origin refs/tags/$tag"
+echo "release.sh: uploaded Simpanin $version ($build). Apple emails you when TestFlight has processed it."

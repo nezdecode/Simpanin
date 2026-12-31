@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Tests scripts/release.sh, which archives main for the App Store. Each case runs in a temporary clone with a
+# Tests scripts/release.sh, which archives main and uploads it to TestFlight. Each case runs in a temporary clone with a
 # bare origin and a fake gh, xcodebuild and codesign on PATH, so nothing is built and nothing reaches Apple or
 # GitHub. Run by scripts/ci-checks.sh; by hand with:
 #   python3 scripts/test-release.py
@@ -29,6 +29,15 @@ FAKE_XCODEBUILD = r'''#!/usr/bin/env python3
 import json, os, plistlib, sys
 with open(os.path.join(os.environ['FAKE_DIR'], 'xcodebuild.log'), 'a') as log:
     log.write(' '.join(sys.argv[1:]) + '\n')
+if '-exportArchive' in sys.argv:
+    with open(sys.argv[sys.argv.index('-exportOptionsPlist') + 1], 'rb') as f:
+        options = plistlib.load(f)
+    with open(os.path.join(os.environ['FAKE_DIR'], 'options.json'), 'w') as f:
+        json.dump(options, f)
+    if os.environ.get('FAKE_UPLOAD_FAILS'):
+        print('error: exportArchive Failed to Use Accounts')
+        sys.exit(70)
+    sys.exit(0)
 if os.environ.get('FAKE_ARCHIVE_FAILS'):
     print('error: No profiles for com.inez.Simpanin were found')
     sys.exit(65)
@@ -106,10 +115,10 @@ class ReleaseTests(unittest.TestCase):
         git(self.work, 'merge', '-q', '--no-ff', '-m', f'Merge {branch}', branch)
         return sha
 
-    def release(self, **extra):
+    def release(self, answer='y\n', **extra):
         env = dict(CLEAN, PATH=self.fakes + os.pathsep + os.environ['PATH'], FAKE_DIR=self.fakes,
                    FAKE_TESTED_SHA=self.tested, **extra)
-        return subprocess.run(['bash', 'scripts/release.sh'], cwd=self.work, env=env, stdin=subprocess.DEVNULL,
+        return subprocess.run(['bash', 'scripts/release.sh'], cwd=self.work, env=env, input=answer,
                               capture_output=True, text=True, timeout=60)
 
     def log(self, name):
@@ -133,6 +142,50 @@ class ReleaseTests(unittest.TestCase):
         call = self.log('xcodebuild.log')
         for part in ['archive', '-configuration Release', 'generic/platform=iOS', 'CURRENT_PROJECT_VERSION=2']:
             self.assertIn(part, call)
+
+    # The upload
+
+    def tags(self, where):
+        return git(where, 'tag', '--list').split()
+
+    def assert_not_uploaded(self, run):
+        self.assertNotEqual(run.returncode, 0, run.stdout)
+        self.assertNotIn('-exportArchive', self.log('xcodebuild.log'))
+        self.assertEqual(self.tags(self.work), [])
+
+    def test_a_yes_uploads_the_checked_archive_and_tags_the_commit(self):
+        run = self.release()
+        self.assertEqual(run.returncode, 0, run.stderr)
+        archived, uploaded = self.log('xcodebuild.log').splitlines()
+        path = archived.split('-archivePath ')[1].split()[0]
+        self.assertIn(f'-exportArchive -archivePath {path} ', uploaded)
+        # Xcode would otherwise pick a build number of its own, and the tag would name another build.
+        self.assertEqual(json.loads(self.log('options.json')), {
+            'method': 'app-store-connect', 'destination': 'upload', 'manageAppVersionAndBuildNumber': False})
+        for where in [self.work, os.path.join(self.dir, 'origin.git')]:
+            self.assertEqual(self.tags(where), ['v1.0-2'])
+        self.assertEqual(git(self.work, 'rev-parse', 'v1.0-2^{commit}'), git(self.work, 'rev-parse', 'HEAD'))
+
+    def test_anything_but_a_y_uploads_nothing(self):
+        for answer in ['n\n', '\n', 'yes please\n', '']:
+            with self.subTest(repr(answer)):
+                self.assert_not_uploaded(self.release(answer))
+
+    def test_a_refused_archive_is_never_uploaded(self):
+        self.assert_not_uploaded(self.release(FAKE_INFO=json.dumps({'CFBundleIdentifier': 'com.inez.Simpanin.dev'})))
+
+    def test_a_failed_upload_says_why_and_leaves_no_tag(self):
+        run = self.release(FAKE_UPLOAD_FAILS='1')
+        self.assert_refused(run, 'Failed to Use Accounts')
+        self.assertEqual(self.tags(self.work), [])
+
+    def test_a_build_already_uploaded_is_refused_before_building(self):
+        git(self.work, 'tag', 'v1.0-2')
+        self.assert_nothing_built(self.release(), 'v1.0-2')
+
+    def test_a_tag_that_does_not_reach_github_is_reported_as_uploaded(self):
+        write(os.path.join(self.dir, 'origin.git/hooks/pre-receive'), '#!/bin/bash\nexit 1\n', 0o755)
+        self.assert_refused(self.release(), 'is uploaded, but its tag')
 
     # What may be released
 

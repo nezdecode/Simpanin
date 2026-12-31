@@ -28,7 +28,7 @@ Never skip them with `--no-verify`; if one is wrong, fix the check.
 
 After each commit, if graphify is installed and you have built its code graph (`graphify-out/`), the post-commit hook refreshes the graph in the background; otherwise it does nothing. When `git worktree add` makes a new worktree, the post-checkout hook links the private notes into it (`docs`, `AGENTS.md` and `CLAUDE.md`, each when the main worktree has it and git ignores it), and the pre-commit hook refuses those links like the files.
 
-Three scripts run what the hooks can't:
+Four scripts run what the hooks can't:
 
 ```sh
 scripts/test.sh                      # every test on the iOS 27 iPhone 17 simulator
@@ -36,9 +36,12 @@ scripts/test.sh --only SimpaninTests # one target, or Target/Class; repeat --onl
 scripts/test.sh --skip SimpaninTests # everything but a target or Target/Class; repeatable, after --only
 scripts/install-device.sh            # build, and install on your iPhone only if the build succeeded
 scripts/ci-mac.sh <branch>           # the tests of a pushed commit on this Mac, posted to GitHub
+scripts/release.sh                   # archive main and, after a y, upload it to TestFlight (the maintainer)
 ```
 
 `test.sh` fails when no test ran, which `xcodebuild` reports as a success. A UI test still running after 3 minutes fails with its name, without a second try, and after three such, the run stops. Any other test that fails is run once more: if it passes then, the summary names it as flaky, and on GitHub it shows as a warning on the pull request. A run that goes quiet is stopped, naming what was running; if no test's last result was a failure, it runs once more on a freshly booted simulator, and so does a run where `xcodebuild` lost the simulator before any test. On GitHub either shows as a warning too. Without the iOS 27 iPhone 17 simulator, name another with `SIMPANIN_SIMULATOR=<id>`. `install-device.sh` installs the Debug build, Simpanin Dev, which sits beside the App Store app with a vault of its own. It lets Xcode renew a provisioning profile or register your iPhone in your developer account; with several iPhones, name one with `SIMPANIN_DEVICE=<udid>`. Piping a script into `tail` hides its exit status, so check the last lines it prints.
+
+`release.sh` runs on `main`, right after a merge, and only when "App tests (Mac)" passed on exactly that code. The version is the project's `MARKETING_VERSION`; the build number counts the commits on `main`, so it's never set by hand. It checks the archive's bundle id, team and groups, asks before it uploads, then pushes a tag like `v1.0-123`. It signs with the account you're signed in to in Xcode. Submitting a build for review stays in App Store Connect.
 
 ## Privacy
 
