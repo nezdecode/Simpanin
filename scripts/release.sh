@@ -14,31 +14,47 @@ refuse() {
 [ "$(git branch --show-current)" = main ] || refuse "switch to main first"
 changed="$(git status --porcelain --untracked-files=no)"
 [ -z "$changed" ] || refuse "main has changes that aren't committed:"$'\n'"$changed"
-# Xcode builds every file in these folders, whether git tracks it, ignores it or neither.
-untracked="$(git ls-files --others -- Simpanin Config Packages/VaultCore/Sources | grep -v '\.DS_Store$' || true)"
-[ -z "$untracked" ] || refuse "these files would be built, but aren't in git:"$'\n'"$untracked"
 git fetch -q origin main || refuse "couldn't reach GitHub"
-[ "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)" ] || refuse "main isn't the same as GitHub's; pull or push first"
+# Kept from here on: the checkout may move on while Xcode builds or the question waits.
+commit="$(git rev-parse HEAD)"
+[ "$commit" = "$(git rev-parse FETCH_HEAD)" ] || refuse "main isn't the same as GitHub's; pull or push first"
 
-# The app's tests run on a branch's last commit, not on its merge, so the merge has to hold the same code.
-tested="$(git rev-parse -q --verify 'HEAD^2')" || refuse "main's last commit isn't a merged pull request"
-git diff --quiet "$tested" HEAD || refuse "App tests (Mac) never ran on this code: main changed before the merge"
-state="$(gh api "repos/{owner}/{repo}/commits/$tested/status" \
-  --jq '.statuses[] | select(.context == "App tests (Mac)") | .state')" || refuse "couldn't ask GitHub for the test result"
-[ "$state" = success ] || refuse "App tests (Mac) didn't pass on ${tested:0:7}: ${state:-no result}"
+# The app's tests run on a branch's last commit, not on its merge, so the merge has to hold the same code. A
+# branch that changed only docs is posted as a success without a run, so then the merge before it counts.
+merge="$commit"
+while true; do
+  short="$(git rev-parse --short "$merge")"
+  tested="$(git rev-parse -q --verify "$merge^2")" || refuse "$short isn't a merged pull request, so its code wasn't tested"
+  git diff --quiet "$tested" "$merge" || refuse "App tests (Mac) never ran on this code: main changed before the merge $short"
+  result="$(gh api "repos/{owner}/{repo}/commits/$tested/status" \
+    --jq '.statuses[] | select(.context == "App tests (Mac)") | [.state, .description] | @tsv')" \
+    || refuse "couldn't ask GitHub for the test result"
+  case "$result" in
+    success$'\t'Skipped:*) merge="$(git rev-parse "$merge^1")" ;;
+    success$'\t'*) break ;;
+    *) refuse "App tests (Mac) didn't pass on ${tested:0:7}: ${result:-no result}" ;;
+  esac
+done
 
-version="$(sed -n 's/.*MARKETING_VERSION = \(.*\);/\1/p' Simpanin.xcodeproj/project.pbxproj | sort -u)"
+version="$(git show "$commit:Simpanin.xcodeproj/project.pbxproj" | sed -n 's/.*MARKETING_VERSION = \(.*\);/\1/p' | sort -u)"
 [ "$(grep -c . <<< "$version")" = 1 ] || refuse "the project needs one MARKETING_VERSION, the same in every configuration"
 # Every merge into main raises it, so no build number has to be kept in the project.
-build="$(git rev-list --count --first-parent HEAD)"
+build="$(git rev-list --count --first-parent "$commit")"
 tag="v$version-$build"
-! git rev-parse -q --verify "refs/tags/$tag" > /dev/null || refuse "$tag is already uploaded; App Store Connect takes a build number once"
+on_github="$(git ls-remote origin "refs/tags/$tag")" || refuse "couldn't reach GitHub"
+[ -z "$on_github$(git tag --list "$tag")" ] \
+  || refuse "$tag is already uploaded; App Store Connect takes a build number once"
 
 mkdir -p build
 folder="$(mktemp -d "build/release-$(date +%Y%m%d-%H%M%S)-XXXX")"
 archive="$folder/Simpanin.xcarchive"
-echo "release.sh: archiving Simpanin $version ($build) from $(git rev-parse --short HEAD) (log: $folder/archive.log)"
-if ! xcodebuild archive -project Simpanin.xcodeproj -scheme Simpanin -configuration Release \
+# A copy of the commit alone: Xcode builds every file in the app's folders, whether git tracks it or not. No
+# hooks, so the private notes aren't linked into it.
+source="$folder/source"
+trap 'git worktree remove --force "$source" 2> /dev/null || true' EXIT
+git -c core.hooksPath=/dev/null worktree add --quiet --detach "$source" "$commit" || refuse "couldn't copy the commit"
+echo "release.sh: archiving Simpanin $version ($build) from ${commit:0:7} (log: $folder/archive.log)"
+if ! xcodebuild archive -project "$source/Simpanin.xcodeproj" -scheme Simpanin -configuration Release \
   -destination 'generic/platform=iOS' -archivePath "$archive" -derivedDataPath build/DerivedData-release \
   -allowProvisioningUpdates "CURRENT_PROJECT_VERSION=$build" > "$folder/archive.log" 2>&1; then
   grep -E 'error:' "$folder/archive.log" | head -5 >&2 || true
@@ -96,9 +112,9 @@ echo "release.sh: uploading (log: $folder/upload.log)"
 if ! xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$folder/options.plist" \
   -exportPath "$folder/export" -allowProvisioningUpdates > "$folder/upload.log" 2>&1; then
   grep -E 'error:' "$folder/upload.log" | head -5 >&2 || true
-  refuse "the upload failed; see $folder/upload.log"
+  refuse "the upload failed; see $folder/upload.log. If App Store Connect shows build $build anyway, tag it: git tag $tag $commit"
 fi
-git tag "$tag"
+git tag "$tag" "$commit"
 git push -q origin "refs/tags/$tag" \
   || refuse "Simpanin $version ($build) is uploaded, but its tag isn't on GitHub: git push origin refs/tags/$tag"
 echo "release.sh: uploaded Simpanin $version ($build). Apple emails you when TestFlight has processed it."

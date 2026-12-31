@@ -15,20 +15,24 @@ import unittest
 sys.dont_write_bytecode = True
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# gh api repos/{owner}/{repo}/commits/<sha>/status --jq ...: the state of "App tests (Mac)" on that commit.
+# gh api repos/{owner}/{repo}/commits/<sha>/status --jq ...: "App tests (Mac)" on that commit, its state and
+# description with a tab between, from the statuses file.
 FAKE_GH = r'''#!/bin/bash
 echo "$*" >> "$FAKE_DIR/gh.log"
 [ -n "${FAKE_GH_FAILS:-}" ] && { echo "HTTP 401" >&2; exit 1; }
-case "$*" in
-  *"commits/$FAKE_TESTED_SHA/status"*'App tests (Mac)'*) printf '%s\n' "${FAKE_STATE-success}" ;;
-esac
+sha="${2#*/commits/}"
+grep "^${sha%/status}" "$FAKE_DIR/statuses" | cut -f 2-
+exit 0
 '''
 
+# Builds from the project's folder, and runs FAKE_MEANWHILE as someone working in the checkout would.
 # Archives an app whose Info.plist has the version and build number it was given, or FAKE_INFO's values.
 FAKE_XCODEBUILD = r'''#!/usr/bin/env python3
-import json, os, plistlib, sys
+import json, os, plistlib, subprocess, sys
 with open(os.path.join(os.environ['FAKE_DIR'], 'xcodebuild.log'), 'a') as log:
     log.write(' '.join(sys.argv[1:]) + '\n')
+if os.environ.get('FAKE_MEANWHILE'):
+    subprocess.run(os.environ['FAKE_MEANWHILE'], shell=True, check=True)
 if '-exportArchive' in sys.argv:
     with open(sys.argv[sys.argv.index('-exportOptionsPlist') + 1], 'rb') as f:
         options = plistlib.load(f)
@@ -41,6 +45,11 @@ if '-exportArchive' in sys.argv:
 if os.environ.get('FAKE_ARCHIVE_FAILS'):
     print('error: No profiles for com.inez.Simpanin were found')
     sys.exit(65)
+source = os.path.dirname(os.path.abspath(sys.argv[sys.argv.index('-project') + 1]))
+with open(os.path.join(os.environ['FAKE_DIR'], 'built.json'), 'w') as f:
+    json.dump({os.path.relpath(os.path.join(folder, name), source): open(os.path.join(folder, name)).read()
+               for folder, _, names in os.walk(source) if os.path.relpath(folder, source).startswith('Simpanin')
+               for name in names if name.endswith(('.swift', '.png'))}, f)
 build = next(a.split('=')[1] for a in sys.argv if a.startswith('CURRENT_PROJECT_VERSION='))
 info = {'CFBundleIdentifier': 'com.inez.Simpanin', 'CFBundleDisplayName': 'Simpanin',
         'CFBundleShortVersionString': '1.0', 'CFBundleVersion': build,
@@ -99,6 +108,7 @@ class ReleaseTests(unittest.TestCase):
         self.commit('Simpanin/App.swift', 'first')
         self.tested = self.merge_branch('fix/one', 'Simpanin/One.swift')
         git(self.work, 'push', '-q', 'origin', 'main')
+        self.statuses = {self.tested: ('success', '830 tests: 829 passed, 0 failed, 1 skipped')}
         for name, text in [('gh', FAKE_GH), ('xcodebuild', FAKE_XCODEBUILD), ('codesign', FAKE_CODESIGN)]:
             write(os.path.join(self.fakes, name), text, 0o755)
 
@@ -116,14 +126,18 @@ class ReleaseTests(unittest.TestCase):
         return sha
 
     def release(self, answer='y\n', **extra):
-        env = dict(CLEAN, PATH=self.fakes + os.pathsep + os.environ['PATH'], FAKE_DIR=self.fakes,
-                   FAKE_TESTED_SHA=self.tested, **extra)
+        env = dict(CLEAN, PATH=self.fakes + os.pathsep + os.environ['PATH'], FAKE_DIR=self.fakes, **extra)
+        write(os.path.join(self.fakes, 'statuses'),
+              ''.join('\t'.join([sha, *status]) + '\n' for sha, status in self.statuses.items()))
         return subprocess.run(['bash', 'scripts/release.sh'], cwd=self.work, env=env, input=answer,
                               capture_output=True, text=True, timeout=60)
 
     def log(self, name):
         path = os.path.join(self.fakes, name)
-        return open(path).read() if os.path.exists(path) else ''
+        if not os.path.exists(path):
+            return ''
+        with open(path) as f:
+            return f.read()
 
     def assert_refused(self, run, reason):
         self.assertNotEqual(run.returncode, 0, run.stdout)
@@ -182,6 +196,10 @@ class ReleaseTests(unittest.TestCase):
     def test_a_build_already_uploaded_is_refused_before_building(self):
         git(self.work, 'tag', 'v1.0-2')
         self.assert_nothing_built(self.release(), 'v1.0-2')
+        with self.subTest('from another clone'):
+            git(self.work, 'push', '-q', 'origin', 'v1.0-2')
+            git(self.work, 'tag', '-d', 'v1.0-2')
+            self.assert_nothing_built(self.release(), 'v1.0-2')
 
     def test_a_tag_that_does_not_reach_github_is_reported_as_uploaded(self):
         write(os.path.join(self.dir, 'origin.git/hooks/pre-receive'), '#!/bin/bash\nexit 1\n', 0o755)
@@ -197,19 +215,26 @@ class ReleaseTests(unittest.TestCase):
         write(os.path.join(self.work, 'Simpanin/App.swift'), 'changed\n')
         self.assert_nothing_built(self.release(), 'Simpanin/App.swift')
 
-    def test_a_file_git_does_not_track_is_refused_in_the_app(self):
-        # Xcode builds every file in the app's folder, tracked or not, ignored or not.
-        for path in ['Simpanin/New.swift', 'Simpanin/Resources/scan.png', 'Packages/VaultCore/Sources/New.swift']:
-            with self.subTest(path):
-                full = os.path.join(self.work, path)
-                write(full, 'new\n')
-                self.assert_nothing_built(self.release(), path)
-                os.remove(full)
+    def test_only_the_commit_is_built(self):
+        # Xcode builds every file in the app's folder, so a stray or late one would reach everyone's phone.
+        for path in ['Simpanin/New.swift', 'Simpanin/scan.png']:
+            write(os.path.join(self.work, path), 'stray\n')
+        run = self.release(FAKE_MEANWHILE='echo late > Simpanin/App.swift')
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(json.loads(self.log('built.json')),
+                         {'Simpanin/App.swift': 'first\n', 'Simpanin/One.swift': 'fix/one\n'})
 
-    def test_other_untracked_files_are_fine(self):
-        write(os.path.join(self.work, 'notes.txt'), 'note\n')
-        write(os.path.join(self.work, 'Simpanin/.DS_Store'), 'finder\n')
-        self.assertEqual(self.release().returncode, 0)
+    def test_the_tag_names_the_built_commit_when_main_moves_meanwhile(self):
+        built = git(self.work, 'rev-parse', 'HEAD')
+        run = self.release(FAKE_MEANWHILE='git commit -q --allow-empty -m meanwhile')
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertNotEqual(git(self.work, 'rev-parse', 'HEAD'), built)
+        self.assertEqual(git(self.work, 'rev-parse', 'v1.0-2^{commit}'), built)
+
+    def test_the_copy_it_builds_from_is_removed(self):
+        for extra in [{}, {'FAKE_ARCHIVE_FAILS': '1'}]:
+            self.release(answer='n\n', **extra)
+            self.assertEqual(len(git(self.work, 'worktree', 'list').splitlines()), 1)
 
     def test_a_main_that_is_not_githubs_is_refused(self):
         with self.subTest('ahead'):
@@ -223,16 +248,38 @@ class ReleaseTests(unittest.TestCase):
     # The app's tests
 
     def test_a_branch_whose_tests_did_not_pass_is_refused(self):
-        for state in ['failure', 'error', 'pending', '']:
-            with self.subTest(state or 'missing'):
-                self.assert_nothing_built(self.release(FAKE_STATE=state), 'App tests (Mac)')
+        for state in ['failure', 'error', 'pending']:
+            with self.subTest(state):
+                self.statuses = {self.tested: (state, 'said so')}
+                self.assert_nothing_built(self.release(), 'App tests (Mac)')
+        with self.subTest('missing'):
+            self.statuses = {}
+            self.assert_nothing_built(self.release(), 'App tests (Mac)')
+
+    # A pull request that changes only docs isn't tested: its status is a success that says so.
+
+    def merge_docs(self):
+        docs = self.merge_branch('readme-only', 'README.md')
+        git(self.work, 'push', '-q', 'origin', 'main')
+        self.statuses[docs] = ('success', 'Skipped: only docs changed since main')
+
+    def test_docs_merged_after_a_tested_merge_are_released(self):
+        self.merge_docs()
+        run = self.release()
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertIn('Simpanin 1.0 (3)', run.stdout)
+
+    def test_docs_do_not_hide_an_untested_merge_below_them(self):
+        self.statuses = {self.tested: ('failure', '830 tests: 829 passed, 1 failed')}
+        self.merge_docs()
+        self.assert_nothing_built(self.release(), 'App tests (Mac)')
 
     def test_an_answer_github_never_gave_is_refused(self):
         self.assert_nothing_built(self.release(FAKE_GH_FAILS='1'), 'GitHub')
 
     def test_a_merge_with_code_the_tests_never_saw_is_refused(self):
         git(self.work, 'switch', '-q', '-c', 'fix/two', 'HEAD~1')
-        self.tested = self.commit('Simpanin/Two.swift', 'two')
+        self.statuses[self.commit('Simpanin/Two.swift', 'two')] = ('success', '830 tests: 830 passed')
         git(self.work, 'switch', '-q', 'main')
         git(self.work, 'merge', '-q', '--no-ff', '-m', 'Merge two', 'fix/two')
         git(self.work, 'push', '-q', 'origin', 'main')
@@ -247,7 +294,7 @@ class ReleaseTests(unittest.TestCase):
 
     def test_two_versions_in_the_project_are_refused(self):
         write(os.path.join(self.work, 'Simpanin.xcodeproj/project.pbxproj'), 'MARKETING_VERSION = 1.0;\nMARKETING_VERSION = 1.1;\n')
-        self.tested = self.merge_branch('build/mixed', 'Simpanin/Three.swift')
+        self.statuses[self.merge_branch('build/mixed', 'Simpanin/Three.swift')] = ('success', '830 tests: 830 passed')
         git(self.work, 'push', '-q', 'origin', 'main')
         self.assert_nothing_built(self.release(), 'one MARKETING_VERSION')
 
