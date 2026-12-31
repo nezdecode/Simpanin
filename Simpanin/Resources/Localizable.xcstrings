@@ -1085,7 +1085,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vault dipulihkan dari gambar. Nomor, nama, dan tanggal perlu diisi ulang, dan dokumen yang sudah dihapus mungkin muncul kembali."
+            "value" : "Vault dipulihkan dari gambar. Nomor, nama, tanggal, dan jenis dokumen hilang, dan belum bisa diisi ulang di versi ini. Beri label supaya mudah dikenali. Dokumen yang sudah dihapus mungkin muncul kembali."
           }
         }
       }

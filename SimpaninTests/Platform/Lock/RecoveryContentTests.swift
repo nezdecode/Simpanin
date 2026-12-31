@@ -43,8 +43,9 @@ struct RecoveryContentTests {
                 == "Perubahan terakhir mungkin belum tersimpan. Periksa dokumen yang baru kamu ubah.")
         #expect(
             String(localized: VaultNotice.recoveredFromPages.message)
-                == "Vault dipulihkan dari gambar. Nomor, nama, dan tanggal perlu diisi ulang, "
-                + "dan dokumen yang sudah dihapus mungkin muncul kembali.")
+                == "Vault dipulihkan dari gambar. Nomor, nama, tanggal, dan jenis dokumen hilang, "
+                + "dan belum bisa diisi ulang di versi ini. Beri label supaya mudah dikenali. "
+                + "Dokumen yang sudah dihapus mungkin muncul kembali.")
         #expect(
             String(localized: VaultNotice.repairWaitingForSpace.message)
                 == "Penyimpanan HP hampir penuh. Beberapa perbaikan akan disimpan setelah ada ruang.")
