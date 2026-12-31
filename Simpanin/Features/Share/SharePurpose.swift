@@ -48,7 +48,7 @@ nonisolated enum SharePurpose {
         !cleaned(text).isEmpty
     }
 
-    /// "Sewa kos Jl. Perintis · 4 Nov 2026", as typed, never uppercased.
+    /// "Sewa kos Jl. Contoh · 4 Nov 2026", as typed, never uppercased.
     static func mark(purpose: String, date: Date, timeZone: TimeZone) -> String {
         "\(cleaned(purpose)) · \(date.formatted(.indonesianDate(timeZone: timeZone)))"
     }

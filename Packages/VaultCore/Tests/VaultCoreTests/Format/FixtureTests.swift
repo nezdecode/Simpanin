@@ -40,8 +40,9 @@ struct FixtureTests {
     static let npwpFields: [String: String] = [
         "number": "00.000.000.0-000.000",
         "name": "RENÉ CONTOH",
-        "address": "Jl. Perintis Kemerdekaan Ⅳ, Makassar",
     ]
+    /// SHA-256 of the NPWP's address as the committed vault holds it.
+    static let npwpAddress = "7b934de92759fd3ca3fd48025301ee81c2af401787e2f84463bed92eebd53583"
     static let visaFields: [String: String] = ["number": "V0000001"]
     static let passportFields: [String: String] = ["number": "X0000000", "name": "BUDI CONTOH"]
 
@@ -101,7 +102,11 @@ struct FixtureTests {
 
         #expect(npwp.pageIDs.isEmpty)
         #expect(npwp.createdAt == Self.t0 + 240)
-        #expect(try await store.fields(of: npwp.id).values == Self.npwpFields)
+        var npwpFields = try await store.fields(of: npwp.id).values
+        let removed = npwpFields.removeValue(forKey: "address")
+        let address = try #require(removed)
+        #expect(SHA256.hash(data: Data(address.utf8)).map { String(format: "%02x", $0) }.joined() == Self.npwpAddress)
+        #expect(npwpFields == Self.npwpFields)
 
         #expect(visa.expiry == Self.visaExpiry)
         #expect(visa.createdAt == Self.t0 + 300)
@@ -240,7 +245,8 @@ struct FixtureTests {
         clock.set(Self.t0 + 240)
         _ = try await store.createDocument(
             type: .npwp, expiry: nil, pinned: false,
-            fields: DocumentFields(Self.npwpFields), pages: [])  // 6
+            fields: DocumentFields(Self.npwpFields.merging(["address": "Jl. Contoh Ⅳ, Kota Contoh"]) { $1 }),
+            pages: [])  // 6; a new fixture needs a new npwpAddress
         clock.set(Self.t0 + 300)
         _ = try await store.createDocument(
             type: Self.visa, expiry: Self.visaExpiry, pinned: false,
