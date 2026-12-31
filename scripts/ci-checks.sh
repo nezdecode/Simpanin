@@ -54,6 +54,8 @@ python3 scripts/test-ci-mac.py || failed=1
 python3 scripts/test-private-files.py || failed=1
 # The screenshot comparison a refactor's proof rests on.
 python3 scripts/test-compare-screenshots.py || failed=1
+# What stops a build that could not open its users' vaults from being released.
+python3 scripts/test-release.py || failed=1
 refused_files "$(git ls-files -z | tr '\0' '\n')" "the tree"
 python3 scripts/check-folder-rules.py || failed=1
 
