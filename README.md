@@ -42,8 +42,9 @@ Planned, some in the works now and some for later. The order can change; nothing
  
 - Each document has its own key. Its pages and fields are sealed with AES-256-GCM.
 - The document keys are wrapped by a vault key in the Keychain, usable only on this device, only while it's unlocked, and only after Face ID or the passcode.
-- Every file uses iOS Data Protection (class Complete), so nothing can be read while the phone is locked.
-- Decrypted data stays in memory only while the screen showing it is open, and never touches the disk.
+- Vault files use iOS Data Protection (class Complete), so they can't be read while the phone is locked.
+- One small list stays outside the encryption: each document's random id, type and expiry date, and which ones you hid from the banner. It has no number, name, label or picture, and is kept out of backups.
+- Decrypted data stays in memory only while the screen showing it is open. Decrypted pages reach the disk only as the marked copies you share and the document camera's own temporary files. Simpanin deletes both.
 - There is no sync and no backup of the vault key: a document stays on the phone it was saved on.
 
 ## Engineering
