@@ -38,12 +38,14 @@ done
 
 version="$(git show "$commit:Simpanin.xcodeproj/project.pbxproj" | sed -n 's/.*MARKETING_VERSION = \(.*\);/\1/p' | sort -u)"
 [ "$(grep -c . <<< "$version")" = 1 ] || refuse "the project needs one MARKETING_VERSION, the same in every configuration"
-# Every merge into main raises it, so no build number has to be kept in the project.
-build="$(git rev-list --count --first-parent "$commit")"
+# One more than the last upload's, so nobody has to raise it by hand. A tag that never reached GitHub counts too.
+tags="$(git ls-remote origin 'refs/tags/v*')" || refuse "couldn't reach GitHub"
+tags+=$'\n'"$(git show-ref --tags || true)"
+uploaded="$(grep "^$commit" <<< "$tags" | head -1 | sed 's|.*refs/tags/||' || true)"
+[ -z "$uploaded" ] || refuse "this code is already uploaded, as $uploaded"
+last="$(sed -n 's|.*refs/tags/v[0-9.]*-\([0-9][0-9]*\)$|\1|p' <<< "$tags" | sort -n | tail -1)"
+build=$((${last:-0} + 1))
 tag="v$version-$build"
-on_github="$(git ls-remote origin "refs/tags/$tag")" || refuse "couldn't reach GitHub"
-[ -z "$on_github$(git tag --list "$tag")" ] \
-  || refuse "$tag is already uploaded; App Store Connect takes a build number once"
 
 mkdir -p build
 folder="$(mktemp -d "build/release-$(date +%Y%m%d-%H%M%S)-XXXX")"

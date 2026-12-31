@@ -87,7 +87,7 @@ def git(cwd, *args):
 
 
 class ReleaseTests(unittest.TestCase):
-    """main has a first commit and a merged branch, so the build number is 2."""
+    """main has a first commit and a merged branch, and nothing was uploaded yet, so the build number is 1."""
 
     def setUp(self):
         self.dir = tempfile.mkdtemp(prefix='release-')
@@ -149,12 +149,12 @@ class ReleaseTests(unittest.TestCase):
 
     # The build
 
-    def test_a_tested_main_is_archived_with_the_count_of_its_commits(self):
+    def test_the_first_build_of_a_tested_main_is_1(self):
         run = self.release()
         self.assertEqual(run.returncode, 0, run.stderr)
-        self.assertIn('Simpanin 1.0 (2)', run.stdout)
+        self.assertIn('Simpanin 1.0 (1)', run.stdout)
         call = self.log('xcodebuild.log')
-        for part in ['archive', '-configuration Release', 'generic/platform=iOS', 'CURRENT_PROJECT_VERSION=2']:
+        for part in ['archive', '-configuration Release', 'generic/platform=iOS', 'CURRENT_PROJECT_VERSION=1']:
             self.assertIn(part, call)
 
     # The upload
@@ -177,8 +177,8 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(json.loads(self.log('options.json')), {
             'method': 'app-store-connect', 'destination': 'upload', 'manageAppVersionAndBuildNumber': False})
         for where in [self.work, os.path.join(self.dir, 'origin.git')]:
-            self.assertEqual(self.tags(where), ['v1.0-2'])
-        self.assertEqual(git(self.work, 'rev-parse', 'v1.0-2^{commit}'), git(self.work, 'rev-parse', 'HEAD'))
+            self.assertEqual(self.tags(where), ['v1.0-1'])
+        self.assertEqual(git(self.work, 'rev-parse', 'v1.0-1^{commit}'), git(self.work, 'rev-parse', 'HEAD'))
 
     def test_anything_but_a_y_uploads_nothing(self):
         for answer in ['n\n', '\n', 'yes please\n', '']:
@@ -193,13 +193,23 @@ class ReleaseTests(unittest.TestCase):
         self.assert_refused(run, 'Failed to Use Accounts')
         self.assertEqual(self.tags(self.work), [])
 
-    def test_a_build_already_uploaded_is_refused_before_building(self):
-        git(self.work, 'tag', 'v1.0-2')
-        self.assert_nothing_built(self.release(), 'v1.0-2')
+    def test_the_build_number_is_one_more_than_the_last_upload(self):
+        # 10 comes after 9, a new version doesn't start again, and a tag that never reached GitHub counts too.
+        for tag, on_github, expected in [('v1.0-9', True, 10), ('v0.9-10', True, 11), ('v1.0-11', False, 12)]:
+            with self.subTest(tag):
+                git(self.work, 'tag', tag, 'HEAD~1')
+                if on_github:
+                    git(self.work, 'push', '-q', 'origin', tag)
+                    git(self.work, 'tag', '-d', tag)
+                self.assertIn(f'Simpanin 1.0 ({expected})', self.release('n\n').stdout)
+
+    def test_code_already_uploaded_is_refused_before_building(self):
+        git(self.work, 'tag', 'v1.0-1')
+        self.assert_nothing_built(self.release(), 'v1.0-1')
         with self.subTest('from another clone'):
-            git(self.work, 'push', '-q', 'origin', 'v1.0-2')
-            git(self.work, 'tag', '-d', 'v1.0-2')
-            self.assert_nothing_built(self.release(), 'v1.0-2')
+            git(self.work, 'push', '-q', 'origin', 'v1.0-1')
+            git(self.work, 'tag', '-d', 'v1.0-1')
+            self.assert_nothing_built(self.release(), 'v1.0-1')
 
     def test_a_tag_that_does_not_reach_github_is_reported_as_uploaded(self):
         write(os.path.join(self.dir, 'origin.git/hooks/pre-receive'), '#!/bin/bash\nexit 1\n', 0o755)
@@ -229,7 +239,7 @@ class ReleaseTests(unittest.TestCase):
         run = self.release(FAKE_MEANWHILE='git commit -q --allow-empty -m meanwhile')
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertNotEqual(git(self.work, 'rev-parse', 'HEAD'), built)
-        self.assertEqual(git(self.work, 'rev-parse', 'v1.0-2^{commit}'), built)
+        self.assertEqual(git(self.work, 'rev-parse', 'v1.0-1^{commit}'), built)
 
     def test_the_copy_it_builds_from_is_removed(self):
         for extra in [{}, {'FAKE_ARCHIVE_FAILS': '1'}]:
@@ -267,7 +277,7 @@ class ReleaseTests(unittest.TestCase):
         self.merge_docs()
         run = self.release()
         self.assertEqual(run.returncode, 0, run.stderr)
-        self.assertIn('Simpanin 1.0 (3)', run.stdout)
+        self.assertIn('Simpanin 1.0 (1)', run.stdout)
 
     def test_docs_do_not_hide_an_untested_merge_below_them(self):
         self.statuses = {self.tested: ('failure', '830 tests: 829 passed, 1 failed')}
@@ -305,7 +315,7 @@ class ReleaseTests(unittest.TestCase):
 
     def test_an_archive_of_anything_but_the_app_store_app_is_refused(self):
         for key, value in [('CFBundleIdentifier', 'com.inez.Simpanin.dev'), ('CFBundleDisplayName', 'Simpanin Dev'),
-                           ('CFBundleShortVersionString', '0.1'), ('CFBundleVersion', '1'),
+                           ('CFBundleShortVersionString', '0.1'), ('CFBundleVersion', '7'),
                            ('SimpaninAppGroup', 'group.com.inez.Simpanin.dev'),
                            ('SimpaninKeychainAccessGroup', 'NLM7SY7FHH.simpanin.vault.dev')]:
             with self.subTest(key):
