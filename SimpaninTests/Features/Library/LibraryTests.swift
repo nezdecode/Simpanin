@@ -112,7 +112,7 @@ struct LibraryTests {
     @Test func theDayIsRecalculatedWhenTheAppReturns() throws {
         let library = LibraryModel(store: FakeDocuments(), hidden: FakeHiddenBanner())
         var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = try #require(TimeZone(identifier: "Asia/Makassar"))
+        calendar.timeZone = try #require(TimeZone(identifier: "Asia/Tokyo"))
         let morning = try #require(calendar.date(from: DateComponents(year: 2027, month: 3, day: 2, hour: 8)))
         library.refreshDay(at: morning, in: calendar.timeZone)
         #expect(library.today == CalendarDate(year: 2027, month: 3, day: 2))

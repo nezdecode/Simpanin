@@ -23,7 +23,7 @@ struct SharePurposeTests {
     }
 
     @Test func newlinesAndControlCharactersAreRemoved() {
-        #expect(SharePurpose.cleaned("Sewa\nkos\tJl.\u{0007} Perintis") == "Sewa kos Jl. Perintis")
+        #expect(SharePurpose.cleaned("Sewa\nkos\tJl.\u{0007} Contoh") == "Sewa kos Jl. Contoh")
         #expect(SharePurpose.cleaned("Bank\u{200B}\r\nBCA") == "Bank BCA")
     }
 
@@ -47,8 +47,8 @@ struct SharePurposeTests {
         let date = try #require(ISO8601DateFormatter().date(from: "2026-11-04T09:00:00Z"))
         let utc = try #require(TimeZone(identifier: "UTC"))
         #expect(
-            SharePurpose.mark(purpose: "  Sewa kos\nJl. Perintis ", date: date, timeZone: utc)
-                == "Sewa kos Jl. Perintis · 4 Nov 2026")
+            SharePurpose.mark(purpose: "  Sewa kos\nJl. Contoh ", date: date, timeZone: utc)
+                == "Sewa kos Jl. Contoh · 4 Nov 2026")
         // As typed: capitals would run wider and change what the user wrote.
         #expect(SharePurpose.mark(purpose: "bank bca", date: date, timeZone: utc) == "bank bca · 4 Nov 2026")
     }

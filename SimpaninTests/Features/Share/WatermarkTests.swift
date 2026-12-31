@@ -18,7 +18,7 @@ import Testing
 
 @Suite("Watermark")
 struct WatermarkTests {
-    static let mark = "Sewa kos Jl. Perintis · 4 Nov 2026"
+    static let mark = "Sewa kos Jl. Contoh · 4 Nov 2026"
 
     func width(_ line: String, _ layout: Watermark) -> CGFloat {
         let attributed = NSAttributedString(
@@ -53,7 +53,7 @@ struct WatermarkTests {
     }
 
     @Test func aLongWordBreaksByCharacter() {
-        let word = String(repeating: "Perintis", count: 7) + "1234"
+        let word = String(repeating: "Kemuning", count: 7) + "1234"
         let text = word + " · 4 Nov 2026"
         let layout = Watermark(text: text, pageSize: CGSize(width: 3000, height: 2000))
         #expect(layout.lines.count == 2)
