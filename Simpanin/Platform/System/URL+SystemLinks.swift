@@ -15,5 +15,9 @@ import UIKit
 extension URL {
     /// Simpanin's own page in Settings; iOS doesn't allow linking deeper.
     static var appSettings: URL? { URL(string: UIApplication.openSettingsURLString) }
-    static var appStore: URL? { URL(string: "itms-apps://apps.apple.com") }
+    /// Simpanin's page in the App Store. It opens only once the app is published.
+    static var appStore: URL? { URL(string: "itms-apps://apps.apple.com/app/id\(appStoreID)") }
+
+    /// The Apple ID App Store Connect gave the app; it never changes.
+    private static let appStoreID = "6854518699"
 }
