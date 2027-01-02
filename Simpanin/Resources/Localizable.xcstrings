@@ -2740,6 +2740,17 @@
         }
       }
     },
+    "settings.privacyPolicy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kebijakan Privasi"
+          }
+        }
+      }
+    },
     "settings.security" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2747,6 +2758,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keamanan"
+          }
+        }
+      }
+    },
+    "settings.support" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bantuan"
           }
         }
       }
