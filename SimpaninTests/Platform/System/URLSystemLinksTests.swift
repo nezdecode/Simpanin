@@ -21,4 +21,10 @@ struct URLSystemLinksTests {
     @Test func theAppStoreLinkOpensSimpaninsPage() {
         #expect(URL.appStore?.absoluteString == "itms-apps://apps.apple.com/app/id6854518699")
     }
+
+    /// App Review needs the policy reachable from inside the app, so these have to be the published pages.
+    @Test func thePrivacyAndSupportLinksOpenSimpaninsPages() {
+        #expect(URL.privacyPolicy?.absoluteString == "https://www.inezamanda.com/simpanin/privacy")
+        #expect(URL.support?.absoluteString == "https://www.inezamanda.com/simpanin/support")
+    }
 }

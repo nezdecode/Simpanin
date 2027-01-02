@@ -31,6 +31,19 @@ final class SettingsUITests: UITestCase {
         screenshot("05 data lama")
     }
 
+    /// App Review wants the privacy policy and a way to get help reachable from inside the app.
+    @MainActor
+    func testPrivacyPolicyAndSupportLinksAreShown() throws {
+        let app = launch()
+        app.buttons["list.settings"].tap()
+        XCTAssertTrue(app.navigationBars["Pengaturan"].waitForExistence(timeout: 5))
+        let any = app.descendants(matching: .any)
+        let policy = scroll(app, to: any["settings.privacyPolicy"])
+        XCTAssertTrue(policy.label.contains("Kebijakan Privasi"), policy.label)
+        let support = scroll(app, to: any["settings.support"])
+        XCTAssertTrue(support.label.contains("Bantuan"), support.label)
+    }
+
     /// Found in manual testing: Settings showed the old choice after going back and opening it again.
     @MainActor
     func testKunciOtomatisChoiceIsShownAgain() throws {

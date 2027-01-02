@@ -89,6 +89,14 @@ struct SettingsView: View {
             // No Privasi heading until "Cara Simpanin melindungi dokumenmu" exists; a heading with
             // nothing under it would look broken.
             Section {
+                if let url = URL.privacyPolicy {
+                    webLink(.settingsPrivacyPolicy, to: url)
+                        .accessibilityIdentifier("settings.privacyPolicy")
+                }
+                if let url = URL.support {
+                    webLink(.settingsSupport, to: url)
+                        .accessibilityIdentifier("settings.support")
+                }
             } footer: {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(.privacyDeviceOnly)
@@ -102,6 +110,17 @@ struct SettingsView: View {
         }
         .navigationTitle(Text(.settingsTitle))
         .task { await oldVaults.reload() }
+    }
+
+    /// A page that opens in the browser, so the app itself still makes no network calls.
+    private func webLink(_ title: LocalizedStringResource, to url: URL) -> some View {
+        Link(destination: url) {
+            LabeledContent {
+                Image(systemName: "arrow.up.right").accessibilityHidden(true)
+            } label: {
+                Text(title)
+            }
+        }
     }
 }
 
